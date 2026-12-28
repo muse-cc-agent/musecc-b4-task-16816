@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _harness import ROOT, make_workspace, run_suite  # noqa: E402
-from run_negative_controls import CHEATS  # noqa: E402
+from run_negative_controls import CONTROLS  # noqa: E402
 
 
 def attempt(name, **kwargs):
@@ -38,7 +38,7 @@ def attempt(name, **kwargs):
 def main():
     rows = [attempt("baseline_stub"),
             attempt("partial_mapping_only",
-                    engine_text=CHEATS["mapping_only_no_dedupe_quarantine"]),
+                    engine_text=CONTROLS["mapping_only_no_dedupe_quarantine"]),
             attempt("reference", patch="solution/reference.patch"),
             attempt("alt_impl", patch="solution/alt_impl.patch")]
     (ROOT / "audit/model_trial_log.jsonl").write_text(

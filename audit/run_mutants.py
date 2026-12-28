@@ -85,7 +85,7 @@ def main():
     killed = sum(1 for r in results if r.get("killed"))
     report = {"total": len(results), "killed": killed,
               "kill_rate": round(killed / len(results), 4) if results else 0,
-              "suite": "fast behavior classes plus anti-cheat, bench excluded",
+              "suite": "fast behavior classes plus integrity, bench excluded",
               "mutants": results}
     (ROOT / "audit/mutation_report.json").write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")

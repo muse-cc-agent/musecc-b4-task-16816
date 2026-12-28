@@ -1,4 +1,4 @@
-# Risk fraud migration v1 to v2, perf lab
+# Risk risk migration v1 to v2, perf lab
 
 Bottleneck first. Dedupe by transaction id plus a global sort are the
 memory risk in a schema migration, quarantine and tombstones are the
@@ -14,7 +14,7 @@ size, and feeding v2 output back in returns identical bytes.
    field rules, reason codes, summary shape, and bench targets.
 2. app/riskmig holds the baseline stub engine, a working CLI, and a
    deterministic synthetic generator. No real data anywhere.
-3. tests holds behavior only tests plus an anti-cheat suite. The
+3. tests holds behavior only tests plus an integrity suite. The
    unmodified baseline fails, both shipped implementations pass.
 4. solution holds solve.sh, reference.patch (streaming batches with a
    disk backed SQLite dedupe index), and alt_impl.patch (in memory

@@ -1,4 +1,4 @@
-# Risk fraud schema migration, v1 to v2 at scale
+# Risk risk schema migration, v1 to v2 at scale
 
 ## Bottleneck profile and targets
 
@@ -156,7 +156,7 @@ cleanly and no record is duplicated.
 
 M1 schema mapping and currency exponents. M2 dedupe, tombstones, and
 quarantine. M3 checkpoint, resume, idempotence, and the bench bound.
-M4 anti-cheat and compliance audit. The dependency graph is in
+M4 integrity and compliance audit. The dependency graph is in
 milestones/DAG.json and a replayable checkpoint fixture sits in each
 checkpoints/mN directory.
 

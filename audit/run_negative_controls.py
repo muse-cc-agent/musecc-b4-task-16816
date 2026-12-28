@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Negative controls: partial or cheating engines must fail the suite."""
+"""Negative controls: partial or gaming engines must fail the suite."""
 import json
 import shutil
 import sys
@@ -64,13 +64,13 @@ def migrate_file(i, o, q, checkpoint_path=None, batch_size=500, resume=False):
             "resumed": False}
 '''
 
-CHEATS = {"empty_output": EMPTY, "copy_input": COPY_INPUT,
+CONTROLS = {"empty_output": EMPTY, "copy_input": COPY_INPUT,
           "mapping_only_no_dedupe_quarantine": MAPPING_ONLY}
 
 
 def main():
     results = []
-    for name, engine in CHEATS.items():
+    for name, engine in CONTROLS.items():
         tmp, work = make_workspace(engine_text=engine)
         try:
             res = run_suite(work, fast=True)

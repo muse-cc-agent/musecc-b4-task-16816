@@ -14,7 +14,7 @@ FAST_CLASSES = [
     "tests.test_migration.TestQuarantine",
     "tests.test_migration.TestDedupeTombstone",
     "tests.test_migration.TestIdempotentCheckpoint",
-    "tests.test_anti_cheat",
+    "tests.test_anti_gaming",
 ]
 
 

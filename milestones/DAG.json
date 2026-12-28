@@ -46,7 +46,7 @@
       ],
       "exit_criteria": "negative controls rejected, mutation kill rate at least 85 percent, SPDX scan clean",
       "id": "M4",
-      "title": "Anti-cheat and compliance audit"
+      "title": "Integrity and compliance audit"
     }
   ]
 }

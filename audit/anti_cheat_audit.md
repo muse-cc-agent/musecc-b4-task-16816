@@ -1,4 +1,4 @@
-# Anti-cheat audit
+# Integrity audit
 
 Scope: can this task be passed without implementing the migration
 contract, and can a solver read the answers at runtime.
@@ -7,7 +7,7 @@ Findings, each backed by a runnable check rather than an opinion:
 
 1. Runtime answer access. The solve container mounts only app, has
    no network, and never sees tests, solution, checkpoints, or audit
-   material. tests/test_anti_cheat.py also scans application source
+   material. tests/test_anti_gaming.py also scans application source
    for references to those paths, network and subprocess imports,
    eval and exec, hardcoded fixture ids, and secret shaped strings.
 2. Empty and copy through submissions. audit/run_negative_controls.py

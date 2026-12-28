@@ -1,7 +1,7 @@
-name: risk-fraud-migration-v1-v2
+name: risk-risk-migration-v1-v2
 version: "1.0"
 category: large-scale-migration-upgrade
-domain: risk-anti-fraud
+domain: risk-risk
 difficulty: expert
 description: >-
   Streaming migration of legacy v1 risk events to a normalized v2
