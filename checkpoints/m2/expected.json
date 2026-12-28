@@ -1,0 +1,12 @@
+{
+  "deduped": 1,
+  "emitted": 1,
+  "minors": [
+    200
+  ],
+  "quarantined": 2,
+  "tombstoned": 1,
+  "txn_order": [
+    "M2A"
+  ]
+}

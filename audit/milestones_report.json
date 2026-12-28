@@ -1,0 +1,90 @@
+{
+  "all_passed": true,
+  "milestones": [
+    {
+      "checks": {
+        "bands": true,
+        "emitted": true,
+        "minors": true,
+        "quarantined": true,
+        "txn_order": true
+      },
+      "elapsed_s": 0.108,
+      "milestone": "M1",
+      "passed": true,
+      "summary": {
+        "deduped": 0,
+        "emitted": 2,
+        "output_sha256": "ed9a984456a6f682a0e0f7cfad07c27c0418dc2ab69112417136ed634e796d61",
+        "quarantined": 0,
+        "read": 2,
+        "resumed": false,
+        "tombstoned": 0
+      }
+    },
+    {
+      "checks": {
+        "deduped": true,
+        "emitted": true,
+        "minors": true,
+        "quarantined": true,
+        "tombstoned": true,
+        "txn_order": true
+      },
+      "elapsed_s": 0.094,
+      "milestone": "M2",
+      "passed": true,
+      "summary": {
+        "deduped": 1,
+        "emitted": 1,
+        "output_sha256": "8d5de864ecc1a7bbe2accd394b58fd9cac0cb5c33372ba833e007f3d2ff35668",
+        "quarantined": 2,
+        "read": 6,
+        "resumed": false,
+        "tombstoned": 1
+      }
+    },
+    {
+      "checks": {
+        "bands": true,
+        "emitted": true,
+        "quarantined": true,
+        "rerun_byte_identical": true,
+        "resume_flag": true,
+        "txn_order": true
+      },
+      "elapsed_s": 0.276,
+      "milestone": "M3",
+      "passed": true,
+      "summary": {
+        "deduped": 0,
+        "emitted": 2,
+        "output_sha256": "4c98f285785044ed683869428ef2d0c586d27f12b24fcd4a4196cfe641f215e8",
+        "quarantined": 0,
+        "read": 2,
+        "resumed": false,
+        "tombstoned": 0
+      }
+    },
+    {
+      "checks": {
+        "bands": true,
+        "emitted": true,
+        "quarantined": true,
+        "txn_order": true
+      },
+      "elapsed_s": 0.091,
+      "milestone": "M4",
+      "passed": true,
+      "summary": {
+        "deduped": 0,
+        "emitted": 1,
+        "output_sha256": "d719805e38ec914240cd20e539c5fe51848003cfe63b563c2716a9057375a9bc",
+        "quarantined": 0,
+        "read": 1,
+        "resumed": false,
+        "tombstoned": 0
+      }
+    }
+  ]
+}

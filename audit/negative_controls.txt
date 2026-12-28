@@ -1,0 +1,4 @@
+negative controls: 3/3 rejected
+{"control": "empty_output", "elapsed_s": 0.166, "exit_code": 1, "rejected": true, "tail": ["----------------------------------------------------------------------", "Ran 30 tests in 0.030s", "", "FAILED (failures=12, errors=11)"], "tests_ran": 30}
+{"control": "copy_input", "elapsed_s": 0.188, "exit_code": 1, "rejected": true, "tail": ["----------------------------------------------------------------------", "Ran 30 tests in 0.042s", "", "FAILED (failures=11, errors=9)"], "tests_ran": 30}
+{"control": "mapping_only_no_dedupe_quarantine", "elapsed_s": 0.204, "exit_code": 1, "rejected": true, "tail": ["----------------------------------------------------------------------", "Ran 30 tests in 0.073s", "", "FAILED (failures=15, errors=4)"], "tests_ran": 30}

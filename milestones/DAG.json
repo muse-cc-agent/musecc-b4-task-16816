@@ -1,0 +1,52 @@
+{
+  "edges": [
+    [
+      "M1",
+      "M2"
+    ],
+    [
+      "M2",
+      "M3"
+    ],
+    [
+      "M3",
+      "M4"
+    ]
+  ],
+  "milestones": [
+    {
+      "checkpoint": "checkpoints/m1",
+      "depends_on": [],
+      "exit_criteria": "mapping tests pass, exponent rounding half to even verified",
+      "id": "M1",
+      "title": "Schema mapping and currency exponents"
+    },
+    {
+      "checkpoint": "checkpoints/m2",
+      "depends_on": [
+        "M1"
+      ],
+      "exit_criteria": "winner, tombstone, and reason code tests pass",
+      "id": "M2",
+      "title": "Dedupe, tombstones, quarantine"
+    },
+    {
+      "checkpoint": "checkpoints/m3",
+      "depends_on": [
+        "M2"
+      ],
+      "exit_criteria": "rerun byte identical, resume verified, bench under 5s and 128MB at seed 16816",
+      "id": "M3",
+      "title": "Checkpoint, resume, idempotence, bench bound"
+    },
+    {
+      "checkpoint": "checkpoints/m4",
+      "depends_on": [
+        "M3"
+      ],
+      "exit_criteria": "negative controls rejected, mutation kill rate at least 85 percent, SPDX scan clean",
+      "id": "M4",
+      "title": "Anti-cheat and compliance audit"
+    }
+  ]
+}

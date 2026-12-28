@@ -1,0 +1,225 @@
+{
+  "kill_rate": 1.0,
+  "killed": 31,
+  "mutants": [
+    {
+      "elapsed_s": 0.4,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "band_low_edge",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.358,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "band_medium_edge",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.327,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "band_high_edge",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.325,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "escalation_count",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.353,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "sanctioned_floor",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.356,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "three_exp_factor",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.39,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "zero_exp_divisor",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.349,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "risk_score_scale",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.38,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "idem_key_len",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.355,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "signals_order",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.362,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "tombstone_equal_ts",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.365,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "dedupe_seq_tie",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.383,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "output_sort",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.343,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "deduped_count",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.361,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "tombstoned_count",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.361,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "quarantined_count",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.345,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "amount_positive",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.367,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "minor_positive",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.331,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "score_range",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.32,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "currency_len",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.353,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "unknown_schema",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.365,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "missing_txn_code",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.357,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "bad_ip_code",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.349,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "new_device_alias",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.381,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "velocity_alias",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.349,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "iso_format",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.329,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "resume_flag",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.347,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "batch_size_guard",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.366,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "resume_hash_gate",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.394,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "blank_line_skip",
+      "tests_ran": 30
+    },
+    {
+      "elapsed_s": 0.364,
+      "exit_code": 1,
+      "killed": true,
+      "mutant": "v2_score_readback",
+      "tests_ran": 30
+    }
+  ],
+  "suite": "fast behavior classes plus anti-cheat, bench excluded",
+  "total": 31
+}

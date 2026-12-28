@@ -1,0 +1,6 @@
+{"schema": 1, "acct": "A1", "currency": "usd", "ts": 1700000000, "device": "D1", "ip": "10.0.0.9", "merchant": "M1", "score": 73, "flags": "velocity", "txn_id": "M2A", "amount_cents": 100}
+{"schema": 1, "acct": "A1", "currency": "usd", "ts": 1700000100, "device": "D1", "ip": "10.0.0.9", "merchant": "M1", "score": 73, "flags": "velocity", "txn_id": "M2A", "amount_cents": 200}
+{"schema": 1, "acct": "A1", "currency": "usd", "ts": 1700000000, "device": "D1", "ip": "10.0.0.9", "merchant": "M1", "score": 73, "flags": "velocity", "txn_id": "M2B", "amount_cents": 300}
+{"schema": 1, "txn_id": "M2B", "deleted": true, "ts": 1700000200}
+{"schema": 1, "acct": "A1", "currency": "usd", "ts": 1700000000, "device": "D1", "ip": "10.0.0.9", "merchant": "M1", "score": 73, "flags": "velocity", "txn_id": "M2C", "amount_cents": -1}
+{broken

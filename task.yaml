@@ -1,0 +1,35 @@
+name: risk-fraud-migration-v1-v2
+version: "1.0"
+category: large-scale-migration-upgrade
+domain: risk-anti-fraud
+difficulty: expert
+description: >-
+  Streaming migration of legacy v1 risk events to a normalized v2
+  schema with dedupe, tombstones, quarantine routing, currency
+  exponent conversion, checkpoint resume, idempotent reruns, and a
+  seeded bench with latency and memory bounds.
+instruction: instruction.md
+environment:
+  dockerfile: Dockerfile
+  compose: docker-compose.yml
+  solve_service: solve
+  verify_service: verify
+workspace: app
+tests: tests
+solution:
+  solve_script: solution/solve.sh
+  reference_patch: solution/reference.patch
+  alt_impl_patch: solution/alt_impl.patch
+milestones:
+  dag: milestones/DAG.json
+  trace: milestones/trace.jsonl
+  checkpoints: checkpoints
+audit:
+  verify_script: audit/verify_all.sh
+  mutation_report: audit/mutation_report.json
+limits:
+  bench_records: 20000
+  bench_seed: 16816
+  bench_seconds_target: 5
+  peak_rss_mb_target: 128
+license: MIT

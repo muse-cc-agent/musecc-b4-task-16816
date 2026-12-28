@@ -1,0 +1,2 @@
+{"schema": 1, "acct": "A1", "currency": "usd", "ts": 1700000000, "device": "D1", "ip": "10.0.0.9", "merchant": "M1", "score": 73, "flags": "velocity", "txn_id": "M1A", "amount_cents": 12345}
+{"schema": 1, "acct": "A1", "currency": "jpy", "ts": 1700000060, "device": "D1", "ip": "10.0.0.9", "merchant": "M1", "score": 10, "flags": "", "txn_id": "M1B", "amount_cents": 12250}

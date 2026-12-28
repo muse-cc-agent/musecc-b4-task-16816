@@ -1,0 +1,30 @@
+{
+  "application_dependencies": "python standard library only",
+  "components": [
+    {
+      "component": "Python",
+      "role": "runtime, standard library only in app",
+      "spdx": "PSF-2.0",
+      "version": "3.12.7"
+    },
+    {
+      "component": "pytest",
+      "role": "test runner in verify image only",
+      "spdx": "MIT",
+      "version": "8.3.4"
+    },
+    {
+      "component": "SQLite via sqlite3 module",
+      "role": "disk backed dedupe index in reference",
+      "spdx": "blessing",
+      "version": "bundled"
+    },
+    {
+      "component": "this repository",
+      "role": "task, reference, tests, audit",
+      "spdx": "MIT",
+      "version": "1.0"
+    }
+  ],
+  "copyleft_components": []
+}

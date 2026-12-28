@@ -1,0 +1,16 @@
+{
+  "bands": [
+    "high",
+    "low"
+  ],
+  "emitted": 2,
+  "minors": [
+    12345,
+    122
+  ],
+  "quarantined": 0,
+  "txn_order": [
+    "M1A",
+    "M1B"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "bands": [
+    "high",
+    "critical"
+  ],
+  "emitted": 2,
+  "quarantined": 0,
+  "rerun_byte_identical": true,
+  "resume_flag": true,
+  "txn_order": [
+    "M3A",
+    "M3B"
+  ]
+}

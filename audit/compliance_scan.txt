@@ -1,0 +1,5 @@
+compliance scan over 46 files
+secret shaped strings: 0
+copyleft license identifiers: 0
+components: Python 3.12.7 PSF-2.0, pytest 8.3.4 MIT, SQLite via sqlite3 module bundled blessing, this repository 1.0 MIT
+result: clean, zero GPL/AGPL/LGPL/MPL, zero secrets
