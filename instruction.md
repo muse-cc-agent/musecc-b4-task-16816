@@ -95,14 +95,14 @@ Field rules:
    and the integer score is recovered by rounding times 100.
 4. signals are mapped, deduplicated, and sorted. Known aliases:
    velocity to VELOCITY, geo_mismatch to GEO_MISMATCH, device_new and
-   new_device to NEW_DEVICE, tor_exit to TOR_EXIT, amount_spike to
-   AMOUNT_SPIKE, account_takeover to ACCOUNT_TAKEOVER,
-   sanctioned_merchant to SANCTIONED_MERCHANT. Unknown tokens are
+   new_device to NEW_DEVICE, proxy_exit to PROXY_EXIT, amount_spike to
+   AMOUNT_SPIKE, credential_risk to CREDENTIAL_RISK,
+   watchlist_merchant to WATCHLIST_MERCHANT. Unknown tokens are
    uppercased with hyphens and spaces turned into underscores. Empty
    tokens are dropped.
 5. risk_band comes from the integer score: below 30 low, below 60
    medium, below 85 high, otherwise critical. Three or more signals
-   escalate one band, capped at critical. A SANCTIONED_MERCHANT
+   escalate one band, capped at critical. A WATCHLIST_MERCHANT
    signal forces at least high.
 6. Optional device, ip, and merchant become device_id, ip, and
    merchant_id, or null when missing or empty.

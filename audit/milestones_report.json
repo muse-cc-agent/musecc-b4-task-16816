@@ -31,7 +31,7 @@
         "tombstoned": true,
         "txn_order": true
       },
-      "elapsed_s": 0.094,
+      "elapsed_s": 0.107,
       "milestone": "M2",
       "passed": true,
       "summary": {
@@ -53,13 +53,13 @@
         "resume_flag": true,
         "txn_order": true
       },
-      "elapsed_s": 0.276,
+      "elapsed_s": 0.284,
       "milestone": "M3",
       "passed": true,
       "summary": {
         "deduped": 0,
         "emitted": 2,
-        "output_sha256": "4c98f285785044ed683869428ef2d0c586d27f12b24fcd4a4196cfe641f215e8",
+        "output_sha256": "1781b836d56549779b0683c25400e594cb42a92d0f4ff7812f044c74efde3122",
         "quarantined": 0,
         "read": 2,
         "resumed": false,
@@ -73,13 +73,13 @@
         "quarantined": true,
         "txn_order": true
       },
-      "elapsed_s": 0.091,
+      "elapsed_s": 0.095,
       "milestone": "M4",
       "passed": true,
       "summary": {
         "deduped": 0,
         "emitted": 1,
-        "output_sha256": "d719805e38ec914240cd20e539c5fe51848003cfe63b563c2716a9057375a9bc",
+        "output_sha256": "7cb7f86c161520af5a5dd214b2906fc5fbf25d355199ef3ef2003eebc3bc2ee6",
         "quarantined": 0,
         "read": 1,
         "resumed": false,

@@ -18,7 +18,7 @@ MUTANTS = [
     ("band_medium_edge", "elif score < 60:", "elif score < 61:"),
     ("band_high_edge", "elif score < 85:", "elif score < 86:"),
     ("escalation_count", "if signal_count >= 3:", "if signal_count > 3:"),
-    ("sanctioned_floor", "idx = max(idx, 2)", "idx = max(idx, 1)"),
+    ("watchlist_floor", "idx = max(idx, 2)", "idx = max(idx, 1)"),
     ("three_exp_factor", "return amount_cents * 10", "return amount_cents * 100"),
     ("zero_exp_divisor", "Decimal(amount_cents) / Decimal(100)",
      "Decimal(amount_cents) / Decimal(10)"),

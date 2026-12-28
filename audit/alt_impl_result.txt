@@ -1,6 +1,6 @@
 .................................
 ----------------------------------------------------------------------
-Ran 33 tests in 3.395s
+Ran 33 tests in 3.466s
 
 OK
-alt_impl exit=0 expected=pass elapsed_s=3.528
+alt_impl exit=0 expected=pass elapsed_s=3.614

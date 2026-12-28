@@ -1,1 +1,1 @@
-{"schema": 1, "acct": "A1", "currency": "usd", "ts": 1700000000, "device": "D1", "ip": "10.0.0.9", "merchant": "M1", "score": 5, "flags": "sanctioned_merchant", "txn_id": "M4A", "amount_cents": 999}
+{"schema": 1, "acct": "A1", "currency": "usd", "ts": 1700000000, "device": "D1", "ip": "10.0.0.9", "merchant": "M1", "score": 5, "flags": "watchlist_merchant", "txn_id": "M4A", "amount_cents": 999}

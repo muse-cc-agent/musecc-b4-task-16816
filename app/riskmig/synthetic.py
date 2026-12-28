@@ -2,8 +2,8 @@
 import random
 
 _CURRENCIES = ["usd", "eur", "gbp", "jpy", "kwd", "sgd"]
-_FLAGS = ["velocity", "geo_mismatch", "device_new", "tor_exit",
-          "amount_spike", "account_takeover", "sanctioned_merchant", ""]
+_FLAGS = ["velocity", "geo_mismatch", "device_new", "proxy_exit",
+          "amount_spike", "credential_risk", "watchlist_merchant", ""]
 
 
 def generate_records(n, seed=16816):

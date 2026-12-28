@@ -1,6 +1,6 @@
 .................................
 ----------------------------------------------------------------------
-Ran 33 tests in 4.244s
+Ran 33 tests in 4.344s
 
 OK
-oracle exit=0 expected=pass elapsed_s=4.386
+oracle exit=0 expected=pass elapsed_s=4.495

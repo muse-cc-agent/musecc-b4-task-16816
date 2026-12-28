@@ -76,7 +76,7 @@ class TestMapping(MigrationCase):
         self.assertEqual(risk_band(100), "critical")
         self.assertEqual(risk_band(10, 3), "medium")
         self.assertEqual(risk_band(95, 4), "critical")
-        self.assertEqual(risk_band(5, 1, ["SANCTIONED_MERCHANT"]), "high")
+        self.assertEqual(risk_band(5, 1, ["WATCHLIST_MERCHANT"]), "high")
 
     def test_signal_aliases_unknown_and_dedupe(self):
         row = normalize_record(legacy(

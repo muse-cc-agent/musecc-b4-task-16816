@@ -27,10 +27,10 @@
 +    "geo_mismatch": "GEO_MISMATCH",
 +    "device_new": "NEW_DEVICE",
 +    "new_device": "NEW_DEVICE",
-+    "tor_exit": "TOR_EXIT",
++    "proxy_exit": "PROXY_EXIT",
 +    "amount_spike": "AMOUNT_SPIKE",
-+    "account_takeover": "ACCOUNT_TAKEOVER",
-+    "sanctioned_merchant": "SANCTIONED_MERCHANT",
++    "credential_risk": "CREDENTIAL_RISK",
++    "watchlist_merchant": "WATCHLIST_MERCHANT",
 +}
 +ZERO_EXP = {"JPY", "KRW", "VND", "CLP"}
 +THREE_EXP = {"BHD", "KWD", "OMR", "JOD", "TND"}
@@ -68,7 +68,7 @@
 +        idx = 3
 +    if signal_count >= 3:
 +        idx = min(3, idx + 1)
-+    if "SANCTIONED_MERCHANT" in tuple(signals):
++    if "WATCHLIST_MERCHANT" in tuple(signals):
 +        idx = max(idx, 2)
 +    return BANDS[idx]
 +

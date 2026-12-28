@@ -19,9 +19,9 @@
 +
 +ALIASES = {"velocity": "VELOCITY", "geo_mismatch": "GEO_MISMATCH",
 +           "device_new": "NEW_DEVICE", "new_device": "NEW_DEVICE",
-+           "tor_exit": "TOR_EXIT", "amount_spike": "AMOUNT_SPIKE",
-+           "account_takeover": "ACCOUNT_TAKEOVER",
-+           "sanctioned_merchant": "SANCTIONED_MERCHANT"}
++           "proxy_exit": "PROXY_EXIT", "amount_spike": "AMOUNT_SPIKE",
++           "credential_risk": "CREDENTIAL_RISK",
++           "watchlist_merchant": "WATCHLIST_MERCHANT"}
 +EXP0 = frozenset(["JPY", "KRW", "VND", "CLP"])
 +EXP3 = frozenset(["BHD", "KWD", "OMR", "JOD", "TND"])
 +
@@ -52,7 +52,7 @@
 +    pos = order.index(band)
 +    if signal_count >= 3:
 +        pos = min(pos + 1, 3)
-+    if "SANCTIONED_MERCHANT" in list(signals):
++    if "WATCHLIST_MERCHANT" in list(signals):
 +        pos = max(pos, 2)
 +    return order[pos]
 +
