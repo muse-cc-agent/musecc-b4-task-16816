@@ -44,7 +44,7 @@
       "depends_on": [
         "M3"
       ],
-      "exit_criteria": "negative controls rejected, mutation kill rate at least 85 percent, SPDX scan clean",
+      "exit_criteria": "negative controls rejected, mutation detection rate at least 85 percent, SPDX scan clean",
       "id": "M4",
       "title": "Integrity and compliance audit"
     }

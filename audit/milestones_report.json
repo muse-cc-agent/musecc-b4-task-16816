@@ -31,7 +31,7 @@
         "tombstoned": true,
         "txn_order": true
       },
-      "elapsed_s": 0.095,
+      "elapsed_s": 0.093,
       "milestone": "M2",
       "passed": true,
       "summary": {
@@ -53,7 +53,7 @@
         "resume_flag": true,
         "txn_order": true
       },
-      "elapsed_s": 0.282,
+      "elapsed_s": 0.277,
       "milestone": "M3",
       "passed": true,
       "summary": {
@@ -73,7 +73,7 @@
         "quarantined": true,
         "txn_order": true
       },
-      "elapsed_s": 0.099,
+      "elapsed_s": 0.096,
       "milestone": "M4",
       "passed": true,
       "summary": {

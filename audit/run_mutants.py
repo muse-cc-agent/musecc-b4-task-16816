@@ -2,7 +2,7 @@
 """Semantic mutation testing against the reference implementation.
 
 Each mutant is one targeted edit to the reference engine. A mutant is
-killed when the fast behavior suite fails against it. The bench tests
+detected when the fast behavior suite fails against it. The bench tests
 are excluded here for speed; every other behavior class runs.
 """
 import json
@@ -73,25 +73,25 @@ def main():
                 continue
             engine_path.write_text(original.replace(old, new, 1), encoding="utf-8")
             res = run_suite(work, fast=True)
-            killed = res["exit_code"] != 0
-            results.append({"mutant": name, "killed": killed,
+            detected = res["exit_code"] != 0
+            results.append({"mutant": name, "detected": detected,
                             "exit_code": res["exit_code"],
                             "tests_ran": res["tests_ran"],
                             "elapsed_s": res["elapsed_s"]})
-            print("%s killed=%s exit=%d" % (name, killed, res["exit_code"]))
+            print("%s detected=%s exit=%d" % (name, detected, res["exit_code"]))
         engine_path.write_text(original, encoding="utf-8")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    killed = sum(1 for r in results if r.get("killed"))
-    report = {"total": len(results), "killed": killed,
-              "kill_rate": round(killed / len(results), 4) if results else 0,
+    detected = sum(1 for r in results if r.get("detected"))
+    report = {"total": len(results), "detected": detected,
+              "detection_rate": round(detected / len(results), 4) if results else 0,
               "suite": "fast behavior classes plus integrity, bench excluded",
               "mutants": results}
     (ROOT / "audit/mutation_report.json").write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print("mutation kill rate %d/%d = %.1f%%" % (
-        killed, len(results), 100 * report["kill_rate"]))
-    return 0 if report["kill_rate"] >= 0.85 else 1
+    print("mutation detection rate %d/%d = %.1f%%" % (
+        detected, len(results), 100 * report["detection_rate"]))
+    return 0 if report["detection_rate"] >= 0.85 else 1
 
 
 if __name__ == "__main__":

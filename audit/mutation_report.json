@@ -1,221 +1,221 @@
 {
-  "kill_rate": 1.0,
-  "killed": 31,
+  "detected": 31,
+  "detection_rate": 1.0,
   "mutants": [
     {
-      "elapsed_s": 0.381,
+      "detected": true,
+      "elapsed_s": 0.354,
       "exit_code": 1,
-      "killed": true,
       "mutant": "band_low_edge",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.37,
+      "detected": true,
+      "elapsed_s": 0.353,
       "exit_code": 1,
-      "killed": true,
       "mutant": "band_medium_edge",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.419,
+      "detected": true,
+      "elapsed_s": 0.324,
       "exit_code": 1,
-      "killed": true,
       "mutant": "band_high_edge",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.359,
+      "detected": true,
+      "elapsed_s": 0.335,
       "exit_code": 1,
-      "killed": true,
       "mutant": "escalation_count",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.341,
+      "detected": true,
+      "elapsed_s": 0.337,
       "exit_code": 1,
-      "killed": true,
       "mutant": "watchlist_floor",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.34,
+      "detected": true,
+      "elapsed_s": 0.36,
       "exit_code": 1,
-      "killed": true,
       "mutant": "three_exp_factor",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.373,
+      "detected": true,
+      "elapsed_s": 0.356,
       "exit_code": 1,
-      "killed": true,
       "mutant": "zero_exp_divisor",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.391,
+      "detected": true,
+      "elapsed_s": 0.388,
       "exit_code": 1,
-      "killed": true,
       "mutant": "risk_score_scale",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.345,
+      "detected": true,
+      "elapsed_s": 0.351,
       "exit_code": 1,
-      "killed": true,
       "mutant": "idem_key_len",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.426,
+      "detected": true,
+      "elapsed_s": 0.401,
       "exit_code": 1,
-      "killed": true,
       "mutant": "signals_order",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.337,
+      "detected": true,
+      "elapsed_s": 0.329,
       "exit_code": 1,
-      "killed": true,
       "mutant": "tombstone_equal_ts",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.404,
+      "detected": true,
+      "elapsed_s": 0.352,
       "exit_code": 1,
-      "killed": true,
       "mutant": "dedupe_seq_tie",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.364,
+      "detected": true,
+      "elapsed_s": 0.372,
       "exit_code": 1,
-      "killed": true,
       "mutant": "output_sort",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.341,
+      "detected": true,
+      "elapsed_s": 0.349,
       "exit_code": 1,
-      "killed": true,
       "mutant": "deduped_count",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.363,
+      "detected": true,
+      "elapsed_s": 0.356,
       "exit_code": 1,
-      "killed": true,
       "mutant": "tombstoned_count",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.414,
+      "detected": true,
+      "elapsed_s": 0.4,
       "exit_code": 1,
-      "killed": true,
       "mutant": "quarantined_count",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.357,
+      "detected": true,
+      "elapsed_s": 0.365,
       "exit_code": 1,
-      "killed": true,
       "mutant": "amount_positive",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.352,
+      "detected": true,
+      "elapsed_s": 0.369,
       "exit_code": 1,
-      "killed": true,
       "mutant": "minor_positive",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.346,
+      "detected": true,
+      "elapsed_s": 0.377,
       "exit_code": 1,
-      "killed": true,
       "mutant": "score_range",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.391,
+      "detected": true,
+      "elapsed_s": 0.34,
       "exit_code": 1,
-      "killed": true,
       "mutant": "currency_len",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.372,
+      "detected": true,
+      "elapsed_s": 0.337,
       "exit_code": 1,
-      "killed": true,
       "mutant": "unknown_schema",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.37,
+      "detected": true,
+      "elapsed_s": 0.335,
       "exit_code": 1,
-      "killed": true,
       "mutant": "missing_txn_code",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.359,
+      "detected": true,
+      "elapsed_s": 0.325,
       "exit_code": 1,
-      "killed": true,
       "mutant": "bad_ip_code",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.451,
+      "detected": true,
+      "elapsed_s": 0.382,
       "exit_code": 1,
-      "killed": true,
       "mutant": "new_device_alias",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.357,
+      "detected": true,
+      "elapsed_s": 0.323,
       "exit_code": 1,
-      "killed": true,
       "mutant": "velocity_alias",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.388,
+      "detected": true,
+      "elapsed_s": 0.324,
       "exit_code": 1,
-      "killed": true,
       "mutant": "iso_format",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.396,
+      "detected": true,
+      "elapsed_s": 0.348,
       "exit_code": 1,
-      "killed": true,
       "mutant": "resume_flag",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.391,
+      "detected": true,
+      "elapsed_s": 0.328,
       "exit_code": 1,
-      "killed": true,
       "mutant": "batch_size_guard",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.362,
+      "detected": true,
+      "elapsed_s": 0.328,
       "exit_code": 1,
-      "killed": true,
       "mutant": "resume_hash_gate",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.331,
+      "detected": true,
+      "elapsed_s": 0.352,
       "exit_code": 1,
-      "killed": true,
       "mutant": "blank_line_skip",
       "tests_ran": 27
     },
     {
-      "elapsed_s": 0.366,
+      "detected": true,
+      "elapsed_s": 0.373,
       "exit_code": 1,
-      "killed": true,
       "mutant": "v2_score_readback",
       "tests_ran": 27
     }
