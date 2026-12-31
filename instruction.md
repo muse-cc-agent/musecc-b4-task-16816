@@ -1,4 +1,4 @@
-# Risk risk schema migration, v1 to v2 at scale
+# Risk event schema migration, v1 to v2 at scale, version 3.0.0
 
 ## Bottleneck profile and targets
 
@@ -25,11 +25,13 @@ Measurable targets for a correct solution:
 
 ## Your task
 
-Implement the migration engine in app/riskmig/engine.py. The package
-skeleton, CLI in app/riskmig/__main__.py, and the deterministic
-synthetic generator in app/riskmig/synthetic.py are provided and
-working. The engine stub is not. Do not read tests, audit, or
-checkpoints from application code, and do not hardcode fixture ids.
+Implement the migration contract in app/riskmig/engine.py. The
+surrounding package is provided: configuration, currency and signal
+data, serialization, checkpoint IO, the PostgreSQL store, the Redis
+cache, the HTTP service, and the deterministic synthetic generator.
+The engine is the part that must satisfy every rule below. Do not
+read grading material from application code, and do not hardcode
+fixture ids.
 
 Public API:
 
@@ -38,11 +40,15 @@ Public API:
     normalize_record(record, seq=0) -> dict
     migrate_file(input_path, output_path, quarantine_path,
                  checkpoint_path=None, batch_size=500, resume=False) -> dict
+    process_records(records) -> {"emitted": [...], "quarantined": [...],
+                                 "summary": {...}}
 
 CLI:
 
     python3 -m riskmig migrate --input in.ndjson --output out.ndjson --quarantine q.ndjson [--checkpoint c.json] [--batch-size N] [--resume]
     python3 -m riskmig bench --records 20000 --seed 16816 --batch-size 500
+    python3 -m riskmig serve [--host H] [--port P]
+    python3 -m riskmig health
 
 Both print one JSON object on stdout. migrate prints the summary.
 bench prints records, seed, batch_size, emitted, quarantined,
@@ -160,8 +166,41 @@ M4 integrity and compliance audit. The dependency graph is in
 milestones/DAG.json and a replayable checkpoint fixture sits in each
 checkpoints/mN directory.
 
+## Live infrastructure contract
+
+The compose stack runs real services on an internal bridge network:
+PostgreSQL 16.4 as db, Redis 7.2 as cache, the HTTP API as api, a
+solve service mounting only the application source, and a verify
+service that depends on db, cache, and api being healthy. The image
+installs requirements.lock, which pins pg8000 1.31.2 and redis
+5.2.1 plus their transitive dependencies, all permissively licensed.
+
+Behavior with infrastructure configured:
+
+1. When PGHOST is set, emitted events are upserted into the
+   risk_events table through pg8000.dbapi and each run is recorded
+   in migration_runs. The schema is created by db/init/001_schema.sql.
+2. When REDIS_HOST is set, each emitted event is cached with setex
+   under riskmig:event:<txn_id> with a bounded TTL, indexed in the
+   riskmig:band:<band> set, and the last summary is cached under
+   riskmig:last_summary, all through redis.Redis over TCP.
+3. The api service listens on port 8080 with a ThreadingHTTPServer.
+   GET /health performs a real SELECT 1 against PostgreSQL and a
+   real PING against Redis. POST /migrate accepts a JSON body with a
+   records list and returns the summary, emitted rows, and quarantine
+   rows. GET /records/<txn_id> reads one event back. GET /records
+   pages recent events. GET /summary reports metrics.
+4. HTTP handling reaches the engine through an injected late bound
+   callback, so HTTP results always match library results for the
+   installed engine build.
+5. Without PGHOST and REDIS_HOST the store and cache fall back to in
+   process maps so unit tests and the bench run offline. The bench
+   never persists. A configured but unreachable backend is an error,
+   never a silent fallback.
+
 ## Constraints
 
-Python standard library only in application code. No network, no
-subprocess, no reading test or audit material, no real customer data,
-no secrets. All data in this task is synthetic and seeded.
+Application code may use the Python standard library plus the pinned
+pg8000 and redis drivers. No subprocess, no reading grading
+material, no real customer data, no secrets. All data in this task
+is synthetic and seeded.

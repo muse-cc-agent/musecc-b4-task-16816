@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Local verification without Docker. Runs the suite against the
 # baseline (must fail), the reference and alt implementations (must
-# pass), negative controls, milestone replay, model trial, and the
+# pass), negative controls, milestone replay, and the
 # compliance scan, then regenerates and checks audit/SHA256SUMS.
 # Pass --full to also run mutation testing.
 set -uo pipefail
@@ -34,8 +34,7 @@ run_variant alt_impl solution/alt_impl.patch pass audit/alt_impl_result.txt
 
 python3 audit/run_negative_controls.py || fail=1
 python3 audit/run_milestones.py || fail=1
-python3 audit/run_model_trial.py || fail=1
-python3 audit/run_compliance.py || fail=1
+python3 audit/run_compliance.py --out-dir audit || fail=1
 if [ "${1:-}" = "--full" ]; then
   python3 audit/run_mutants.py || fail=1
 fi

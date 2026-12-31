@@ -1,19 +1,23 @@
-name: risk-risk-migration-v1-v2
-version: "1.0"
+name: risk-event-migration-v1-v2
+version: "3.0.0"
 category: large-scale-migration-upgrade
-domain: risk-risk
+domain: risk-events
 difficulty: expert
 description: >-
   Streaming migration of legacy v1 risk events to a normalized v2
   schema with dedupe, tombstones, quarantine routing, currency
-  exponent conversion, checkpoint resume, idempotent reruns, and a
-  seeded bench with latency and memory bounds.
+  exponent conversion, checkpoint resume, idempotent reruns, a seeded
+  bench with latency and memory bounds, and live PostgreSQL, Redis,
+  and HTTP integration verified inside an internal compose network.
 instruction: instruction.md
 environment:
   dockerfile: Dockerfile
   compose: docker-compose.yml
   solve_service: solve
   verify_service: verify
+  api_service: api
+  db_service: db
+  cache_service: cache
 workspace: app
 tests: tests
 solution:
@@ -22,7 +26,6 @@ solution:
   alt_impl_patch: solution/alt_impl.patch
 milestones:
   dag: milestones/DAG.json
-  trace: milestones/trace.jsonl
   checkpoints: checkpoints
 audit:
   verify_script: audit/verify_all.sh

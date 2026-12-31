@@ -1,8 +1,0 @@
-{"duration_s": 0.101, "event": "checkpoint_replay", "milestone": "M1", "note": "duration measured by audit/run_milestones.py; token count not available in sandbox", "passed": true, "recorded_utc": "2026-12-28T17:35:31Z", "tokens": null}
-{"duration_s": 0.093, "event": "checkpoint_replay", "milestone": "M2", "note": "duration measured by audit/run_milestones.py; token count not available in sandbox", "passed": true, "recorded_utc": "2026-12-28T17:35:31Z", "tokens": null}
-{"duration_s": 0.277, "event": "checkpoint_replay", "milestone": "M3", "note": "duration measured by audit/run_milestones.py; token count not available in sandbox", "passed": true, "recorded_utc": "2026-12-28T17:35:31Z", "tokens": null}
-{"duration_s": 0.097, "event": "checkpoint_replay", "milestone": "M4", "note": "duration measured by audit/run_milestones.py; token count not available in sandbox", "passed": true, "recorded_utc": "2026-12-28T17:35:31Z", "tokens": null}
-{"duration_s": 0.836, "event": "model_trial_baseline_stub", "exit_code": 1, "milestone": "M4", "started_utc": "1970-01-01T00:08:31Z", "tests_ran": 33, "tokens": null}
-{"duration_s": 2.107, "event": "model_trial_partial_mapping_only", "exit_code": 1, "milestone": "M4", "started_utc": "1970-01-01T00:08:32Z", "tests_ran": 33, "tokens": null}
-{"duration_s": 4.556, "event": "model_trial_reference", "exit_code": 0, "milestone": "M4", "started_utc": "1970-01-01T00:08:34Z", "tests_ran": 33, "tokens": null}
-{"duration_s": 3.553, "event": "model_trial_alt_impl", "exit_code": 0, "milestone": "M4", "started_utc": "1970-01-01T00:08:39Z", "tests_ran": 33, "tokens": null}

@@ -1,17 +1,59 @@
 {
-  "application_dependencies": "python standard library only",
+  "application_dependencies": "pg8000 and redis pinned in requirements.lock",
   "components": [
     {
       "component": "Python",
-      "role": "runtime, standard library only in app",
+      "role": "runtime",
       "spdx": "PSF-2.0",
       "version": "3.12.7"
     },
     {
-      "component": "pytest",
-      "role": "test runner in verify image only",
+      "component": "pg8000",
+      "role": "PostgreSQL driver, direct dependency in requirements.lock",
+      "spdx": "BSD-3-Clause",
+      "version": "1.31.2"
+    },
+    {
+      "component": "redis",
+      "role": "Redis client, direct dependency in requirements.lock",
       "spdx": "MIT",
-      "version": "8.3.4"
+      "version": "5.2.1"
+    },
+    {
+      "component": "scramp",
+      "role": "transitive via pg8000",
+      "spdx": "BSD-3-Clause",
+      "version": "1.5.0"
+    },
+    {
+      "component": "asn1crypto",
+      "role": "transitive via scramp",
+      "spdx": "MIT",
+      "version": "1.5.1"
+    },
+    {
+      "component": "python-dateutil",
+      "role": "transitive via pg8000",
+      "spdx": "Apache-2.0 OR BSD-3-Clause",
+      "version": "2.9.0.post0"
+    },
+    {
+      "component": "six",
+      "role": "transitive via python-dateutil",
+      "spdx": "MIT",
+      "version": "1.16.0"
+    },
+    {
+      "component": "PostgreSQL",
+      "role": "database service image postgres:16.4-alpine",
+      "spdx": "PostgreSQL",
+      "version": "16.4"
+    },
+    {
+      "component": "Redis server",
+      "role": "cache service image redis:7.2-alpine",
+      "spdx": "BSD-3-Clause",
+      "version": "7.2"
     },
     {
       "component": "SQLite via sqlite3 module",
@@ -23,7 +65,7 @@
       "component": "this repository",
       "role": "task, reference, tests, audit",
       "spdx": "MIT",
-      "version": "1.0"
+      "version": "3.0.0"
     }
   ],
   "copyleft_components": []

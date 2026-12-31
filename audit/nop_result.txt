@@ -1,371 +1,84 @@
-....FF.EEEEEEEEEEEEEEEFFEEEEEEEEE
+.....sss.....F...FFF..F...FF...F.F..F.{"cached": 1, "emitted": 1, "level": "INFO", "msg": "migrate_records", "stored": 1}
+F{"cached": 2, "emitted": 2, "level": "INFO", "msg": "migrate_records", "stored": 2}
+.
 ======================================================================
-ERROR: test_amount_of_one_cent_is_valid (test_migration.TestDedupeTombstone.test_amount_of_one_cent_is_valid)
+FAIL: test_latest_ts_wins_then_seq (test_migration.TestDedupeTombstone.test_latest_ts_wins_then_seq)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 199, in test_amount_of_one_cent_is_valid
-    _, out, quar, _ = self.run_mig([legacy(amount_cents=1)])
-                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 32, in run_mig
-    summary = migrate_file(str(src), str(out), str(quar),
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
+  File "/tmp/tmp.hmtbfcGX4H/tests/test_migration.py", line 149, in test_latest_ts_wins_then_seq
+    self.assertEqual(out[0]["amount"]["minor"], 300)
+AssertionError: 100 != 300
 
 ======================================================================
-ERROR: test_bad_tombstone_quarantined (test_migration.TestDedupeTombstone.test_bad_tombstone_quarantined)
+FAIL: test_sort_is_time_first_not_txn_first (test_migration.TestDedupeTombstone.test_sort_is_time_first_not_txn_first)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 164, in test_bad_tombstone_quarantined
-    _, _, quar, _ = self.run_mig(
-                    ^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 32, in run_mig
-    summary = migrate_file(str(src), str(out), str(quar),
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
+  File "/tmp/tmp.hmtbfcGX4H/tests/test_migration.py", line 186, in test_sort_is_time_first_not_txn_first
+    self.assertEqual([r["txn_id"] for r in out], ["TZ", "TA"])
+AssertionError: Lists differ: ['TA', 'TZ'] != ['TZ', 'TA']
+
+First differing element 0:
+'TA'
+'TZ'
+
+- ['TA', 'TZ']
++ ['TZ', 'TA']
 
 ======================================================================
-ERROR: test_latest_ts_wins_then_seq (test_migration.TestDedupeTombstone.test_latest_ts_wins_then_seq)
+FAIL: test_sub_unit_zero_exponent_amount_quarantined (test_migration.TestDedupeTombstone.test_sub_unit_zero_exponent_amount_quarantined)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 147, in test_latest_ts_wins_then_seq
-    summary, out, _, _ = self.run_mig(lines)
-                         ^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 32, in run_mig
-    summary = migrate_file(str(src), str(out), str(quar),
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
+  File "/tmp/tmp.hmtbfcGX4H/tests/test_migration.py", line 195, in test_sub_unit_zero_exponent_amount_quarantined
+    self.assertEqual(out, [])
+AssertionError: Lists differ: [{'account_id': 'A1', 'amount': {'currency[281 chars]T1'}] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+{'account_id': 'A1', 'amount': {'currency': 'JPY', 'minor': 0}, 'device_id': 'D1', 'idempotency_key': 'bf10796cd2c553199706515d2034f198', 'ip': '10.0.0.9', 'merchant_id': 'M1', 'occurred_at': '2023-11-14T22:13:20Z', 'risk_band': 'high', 'risk_score': 0.73, 'schema': 2, 'signals': ['GEO_MISMATCH', 'VELOCITY'], 'txn_id': 'T1'}
+
++ []
+- [{'account_id': 'A1',
+-   'amount': {'currency': 'JPY', 'minor': 0},
+-   'device_id': 'D1',
+-   'idempotency_key': 'bf10796cd2c553199706515d2034f198',
+-   'ip': '10.0.0.9',
+-   'merchant_id': 'M1',
+-   'occurred_at': '2023-11-14T22:13:20Z',
+-   'risk_band': 'high',
+-   'risk_score': 0.73,
+-   'schema': 2,
+-   'signals': ['GEO_MISMATCH', 'VELOCITY'],
+-   'txn_id': 'T1'}]
 
 ======================================================================
-ERROR: test_order_independent_checksum (test_migration.TestDedupeTombstone.test_order_independent_checksum)
+FAIL: test_tombstone_newer_removes_older_ignored (test_migration.TestDedupeTombstone.test_tombstone_newer_removes_older_ignored)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 178, in test_order_independent_checksum
-    s1, _, _, _ = self.run_mig(lines)
-                  ^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 32, in run_mig
-    summary = migrate_file(str(src), str(out), str(quar),
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
+  File "/tmp/tmp.hmtbfcGX4H/tests/test_migration.py", line 160, in test_tombstone_newer_removes_older_ignored
+    self.assertEqual([r["txn_id"] for r in out], ["TB"])
+AssertionError: Lists differ: ['TB', 'TC'] != ['TB']
+
+First list contains 1 additional elements.
+First extra element 1:
+'TC'
+
+- ['TB', 'TC']
++ ['TB']
 
 ======================================================================
-ERROR: test_output_sorted_by_time_then_txn (test_migration.TestDedupeTombstone.test_output_sorted_by_time_then_txn)
+FAIL: test_resume_completed_checkpoint (test_migration.TestIdempotentCheckpoint.test_resume_completed_checkpoint)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 172, in test_output_sorted_by_time_then_txn
-    _, out, _, _ = self.run_mig(lines)
-                   ^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 32, in run_mig
-    summary = migrate_file(str(src), str(out), str(quar),
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
-
-======================================================================
-ERROR: test_schema_three_is_unknown (test_migration.TestDedupeTombstone.test_schema_three_is_unknown)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 189, in test_schema_three_is_unknown
-    _, _, quar, _ = self.run_mig([legacy(schema=3)])
-                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 32, in run_mig
-    summary = migrate_file(str(src), str(out), str(quar),
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
-
-======================================================================
-ERROR: test_sort_is_time_first_not_txn_first (test_migration.TestDedupeTombstone.test_sort_is_time_first_not_txn_first)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 185, in test_sort_is_time_first_not_txn_first
-    _, out, _, _ = self.run_mig(lines)
-                   ^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 32, in run_mig
-    summary = migrate_file(str(src), str(out), str(quar),
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
-
-======================================================================
-ERROR: test_sub_unit_zero_exponent_amount_quarantined (test_migration.TestDedupeTombstone.test_sub_unit_zero_exponent_amount_quarantined)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 193, in test_sub_unit_zero_exponent_amount_quarantined
-    _, out, quar, _ = self.run_mig(
-                      ^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 32, in run_mig
-    summary = migrate_file(str(src), str(out), str(quar),
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
-
-======================================================================
-ERROR: test_tombstone_newer_removes_older_ignored (test_migration.TestDedupeTombstone.test_tombstone_newer_removes_older_ignored)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 159, in test_tombstone_newer_removes_older_ignored
-    summary, out, _, _ = self.run_mig(lines)
-                         ^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 32, in run_mig
-    summary = migrate_file(str(src), str(out), str(quar),
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
-
-======================================================================
-ERROR: test_batch_size_must_be_positive (test_migration.TestIdempotentCheckpoint.test_batch_size_must_be_positive)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 248, in test_batch_size_must_be_positive
-    self.run_mig([legacy()], batch_size=0)
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 32, in run_mig
-    summary = migrate_file(str(src), str(out), str(quar),
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
-
-======================================================================
-ERROR: test_checkpoint_contents (test_migration.TestIdempotentCheckpoint.test_checkpoint_contents)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 239, in test_checkpoint_contents
-    summary, _, _, paths = self.run_mig([legacy()])
-                           ^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 32, in run_mig
-    summary = migrate_file(str(src), str(out), str(quar),
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
-
-======================================================================
-ERROR: test_resume_completed_checkpoint (test_migration.TestIdempotentCheckpoint.test_resume_completed_checkpoint)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 218, in test_resume_completed_checkpoint
-    summary, _, _, paths = self.run_mig([legacy()], batch_size=1)
-                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 32, in run_mig
-    summary = migrate_file(str(src), str(out), str(quar),
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
-
-======================================================================
-ERROR: test_resume_incomplete_checkpoint_reprocesses_clean (test_migration.TestIdempotentCheckpoint.test_resume_incomplete_checkpoint_reprocesses_clean)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 227, in test_resume_incomplete_checkpoint_reprocesses_clean
-    summary, out, _, paths = self.run_mig(
-                             ^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 32, in run_mig
-    summary = migrate_file(str(src), str(out), str(quar),
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
-
-======================================================================
-ERROR: test_small_batch_same_result (test_migration.TestIdempotentCheckpoint.test_small_batch_same_result)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 252, in test_small_batch_same_result
-    s1, _, _, _ = self.run_mig(lines, batch_size=500)
-                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 32, in run_mig
-    summary = migrate_file(str(src), str(out), str(quar),
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
-
-======================================================================
-ERROR: test_v2_input_rerun_is_byte_identical (test_migration.TestIdempotentCheckpoint.test_v2_input_rerun_is_byte_identical)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 208, in test_v2_input_rerun_is_byte_identical
-    _, _, _, paths = self.run_mig(lines)
-                     ^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 32, in run_mig
-    summary = migrate_file(str(src), str(out), str(quar),
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
-
-======================================================================
-ERROR: test_idempotency_key_formula (test_migration.TestMapping.test_idempotency_key_formula)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 58, in test_idempotency_key_formula
-    self.assertEqual(row["idempotency_key"], expect)
-                     ~~~^^^^^^^^^^^^^^^^^^^
-KeyError: 'idempotency_key'
-
-======================================================================
-ERROR: test_missing_schema_treated_as_v1 (test_migration.TestMapping.test_missing_schema_treated_as_v1)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 98, in test_missing_schema_treated_as_v1
-    self.assertEqual(normalize_record(rec)["schema"], 2)
-                     ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
-KeyError: 'schema'
-
-======================================================================
-ERROR: test_optional_fields_become_null (test_migration.TestMapping.test_optional_fields_become_null)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 91, in test_optional_fields_become_null
-    self.assertIsNone(row["device_id"])
-                      ~~~^^^^^^^^^^^^^
-KeyError: 'device_id'
-
-======================================================================
-ERROR: test_signal_aliases_unknown_and_dedupe (test_migration.TestMapping.test_signal_aliases_unknown_and_dedupe)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 84, in test_signal_aliases_unknown_and_dedupe
-    self.assertEqual(row["signals"], ["NEW_DEVICE", "ODD_SIGNAL", "VELOCITY"])
-                     ~~~^^^^^^^^^^^
-KeyError: 'signals'
-
-======================================================================
-ERROR: test_v1_fields_normalized (test_migration.TestMapping.test_v1_fields_normalized)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 41, in test_v1_fields_normalized
-    _, out, quar, _ = self.run_mig([legacy()])
-                      ^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 32, in run_mig
-    summary = migrate_file(str(src), str(out), str(quar),
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
-
-======================================================================
-ERROR: test_blank_lines_skipped (test_migration.TestQuarantine.test_blank_lines_skipped)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 129, in test_blank_lines_skipped
-    summary, out, _, _ = self.run_mig(["", legacy(), "   "])
-                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 32, in run_mig
-    summary = migrate_file(str(src), str(out), str(quar),
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
-
-======================================================================
-ERROR: test_empty_input (test_migration.TestQuarantine.test_empty_input)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 134, in test_empty_input
-    summary, out, quar, paths = self.run_mig([])
-                                ^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 32, in run_mig
-    summary = migrate_file(str(src), str(out), str(quar),
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
-
-======================================================================
-ERROR: test_reason_codes_and_order (test_migration.TestQuarantine.test_reason_codes_and_order)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 112, in test_reason_codes_and_order
-    summary, out, quar, _ = self.run_mig(lines)
-                            ^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 32, in run_mig
-    summary = migrate_file(str(src), str(out), str(quar),
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
-
-======================================================================
-ERROR: test_validation_priority_amount_before_currency (test_migration.TestQuarantine.test_validation_priority_amount_before_currency)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 125, in test_validation_priority_amount_before_currency
-    _, _, quar, _ = self.run_mig([legacy(amount_cents=-1, currency="X")])
-                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 32, in run_mig
-    summary = migrate_file(str(src), str(out), str(quar),
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
-
-======================================================================
-FAIL: test_bench_deterministic_counts_and_bound (test_migration.TestCliAndPerf.test_bench_deterministic_counts_and_bound)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 278, in test_bench_deterministic_counts_and_bound
-    r1 = self.cli("bench", "--records", "20000", "--seed", "16816",
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 263, in cli
-    self.assertEqual(proc.returncode, 0, proc.stderr)
-AssertionError: 1 != 0 : Traceback (most recent call last):
-  File "<frozen runpy>", line 198, in _run_module_as_main
-  File "<frozen runpy>", line 88, in _run_code
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/__main__.py", line 63, in <module>
-    sys.exit(main())
-             ^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/__main__.py", line 40, in main
-    summary = migrate_file(str(src), str(Path(tmp) / "out.ndjson"),
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
-
-
-======================================================================
-FAIL: test_cli_migrate (test_migration.TestCliAndPerf.test_cli_migrate)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 270, in test_cli_migrate
-    report = self.cli("migrate", "--input", str(src),
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 263, in cli
-    self.assertEqual(proc.returncode, 0, proc.stderr)
-AssertionError: 1 != 0 : Traceback (most recent call last):
-  File "<frozen runpy>", line 198, in _run_module_as_main
-  File "<frozen runpy>", line 88, in _run_code
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/__main__.py", line 63, in <module>
-    sys.exit(main())
-             ^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/__main__.py", line 30, in main
-    summary = migrate_file(args.input, args.output, args.quarantine,
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.1Zn6M2ZfBB/app/riskmig/engine.py", line 22, in migrate_file
-    raise NotImplementedError("migration engine not implemented")
-NotImplementedError: migration engine not implemented
-
+  File "/tmp/tmp.hmtbfcGX4H/tests/test_migration.py", line 222, in test_resume_completed_checkpoint
+    self.assertTrue(again["resumed"])
+AssertionError: False is not true
 
 ======================================================================
 FAIL: test_band_thresholds_and_escalation (test_migration.TestMapping.test_band_thresholds_and_escalation)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 71, in test_band_thresholds_and_escalation
-    self.assertEqual(risk_band(30), "medium")
+  File "/tmp/tmp.hmtbfcGX4H/tests/test_migration.py", line 77, in test_band_thresholds_and_escalation
+    self.assertEqual(risk_band(10, 3), "medium")
 AssertionError: 'low' != 'medium'
 - low
 + medium
@@ -375,12 +88,66 @@ AssertionError: 'low' != 'medium'
 FAIL: test_currency_exponents (test_migration.TestMapping.test_currency_exponents)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp.1Zn6M2ZfBB/tests/test_migration.py", line 62, in test_currency_exponents
+  File "/tmp/tmp.hmtbfcGX4H/tests/test_migration.py", line 62, in test_currency_exponents
     self.assertEqual(convert_minor(12350, "JPY"), 124)
-AssertionError: 12350 != 124
+AssertionError: 123 != 124
+
+======================================================================
+FAIL: test_signal_aliases_unknown_and_dedupe (test_migration.TestMapping.test_signal_aliases_unknown_and_dedupe)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmp.hmtbfcGX4H/tests/test_migration.py", line 84, in test_signal_aliases_unknown_and_dedupe
+    self.assertEqual(row["signals"], ["NEW_DEVICE", "ODD_SIGNAL", "VELOCITY"])
+AssertionError: Lists differ: ['DEVICE_NEW', 'NEW_DEVICE', 'ODD_SIGNAL', 'VELOCITY'] != ['NEW_DEVICE', 'ODD_SIGNAL', 'VELOCITY']
+
+First differing element 0:
+'DEVICE_NEW'
+'NEW_DEVICE'
+
+First list contains 1 additional elements.
+First extra element 3:
+'VELOCITY'
+
+- ['DEVICE_NEW', 'NEW_DEVICE', 'ODD_SIGNAL', 'VELOCITY']
+?  --------------
+
++ ['NEW_DEVICE', 'ODD_SIGNAL', 'VELOCITY']
+
+======================================================================
+FAIL: test_blank_lines_skipped (test_migration.TestQuarantine.test_blank_lines_skipped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmp.hmtbfcGX4H/tests/test_migration.py", line 130, in test_blank_lines_skipped
+    self.assertEqual(summary["read"], 1)
+AssertionError: 3 != 1
+
+======================================================================
+FAIL: test_validation_priority_amount_before_currency (test_migration.TestQuarantine.test_validation_priority_amount_before_currency)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmp.hmtbfcGX4H/tests/test_migration.py", line 126, in test_validation_priority_amount_before_currency
+    self.assertEqual(quar[0]["reason"], "bad_amount")
+AssertionError: 'bad_currency' != 'bad_amount'
+- bad_currency
++ bad_amount
+
+
+======================================================================
+FAIL: test_migrate_endpoint_normalizes_and_persists (test_service.TestHttpServiceOffline.test_migrate_endpoint_normalizes_and_persists)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmp.hmtbfcGX4H/tests/test_service.py", line 61, in test_migrate_endpoint_normalizes_and_persists
+    self.assertEqual(row["amount"], {"minor": 124, "currency": "JPY"})
+AssertionError: {'currency': 'JPY', 'minor': 123} != {'minor': 124, 'currency': 'JPY'}
+- {'currency': 'JPY', 'minor': 123}
+?                                ^
+
++ {'currency': 'JPY', 'minor': 124}
+?                                ^
+
 
 ----------------------------------------------------------------------
-Ran 33 tests in 0.596s
+Ran 40 tests in 3.358s
 
-FAILED (failures=4, errors=24)
-nop exit=1 expected=fail elapsed_s=0.733
+FAILED (failures=11, skipped=3)
+nop exit=1 expected=fail elapsed_s=3.53

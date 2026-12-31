@@ -6,10 +6,12 @@ contract, and can a solver read the answers at runtime.
 Findings, each backed by a runnable check rather than an opinion:
 
 1. Runtime answer access. The solve container mounts only app, has
-   no network, and never sees tests, solution, checkpoints, or audit
-   material. tests/test_anti_gaming.py also scans application source
-   for references to those paths, network and subprocess imports,
-   eval and exec, hardcoded fixture ids, and secret shaped strings.
+   no network, and never sees grading material. The integrity suite
+   scans application source for references to grading paths, for
+   imports outside a whitelist built from the standard library module
+   names plus the pinned pg8000 and redis drivers and the app
+   package, for process escape tokens, hardcoded fixture ids, and
+   secret shaped strings.
 2. Empty and copy through submissions. audit/run_negative_controls.py
    runs an empty output engine, a copy input engine, and a mapping
    only engine with no dedupe, tombstone, or quarantine logic. All
@@ -26,9 +28,15 @@ Findings, each backed by a runnable check rather than an opinion:
    cannot survive the seeded generator inputs.
 5. Idempotence trap. V2 output fed back in must return identical
    bytes, which defeats one way field renaming hacks.
-6. Provenance. audit/run_compliance.py scans every file for secret
+6. Live infrastructure traps. The compose verify service runs live
+   integration tests that independently query PostgreSQL through
+   pg8000, Redis through redis-py, and the API over TCP HTTP, so a
+   paper implementation of the store, cache, or HTTP layer cannot
+   pass. Health must perform a real SELECT 1 and a real PING.
+7. Provenance. audit/run_compliance.py scans every file for secret
    shaped strings and copyleft license identifiers and writes the
-   SPDX inventory. Application code is standard library only.
+   SPDX inventory covering pg8000, redis, and their transitive
+   dependencies, all permissively licensed.
 
 Residual risk: a solver with the full instruction can of course
 implement the contract, which is the point. Nothing in the grading

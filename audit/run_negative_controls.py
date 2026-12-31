@@ -68,6 +68,15 @@ CONTROLS = {"empty_output": EMPTY, "copy_input": COPY_INPUT,
           "mapping_only_no_dedupe_quarantine": MAPPING_ONLY}
 
 
+_EXTRA = (
+    "\ndef process_records(records):\n"
+    "    return {'emitted': [], 'quarantined': [], 'summary': {"
+    "'read': len(records), 'emitted': 0, 'quarantined': 0, "
+    "'deduped': 0, 'tombstoned': 0, 'output_sha256': '0' * 64, "
+    "'resumed': False}}\n")
+CONTROLS = {name: text + _EXTRA for name, text in CONTROLS.items()}
+
+
 def main():
     results = []
     for name, engine in CONTROLS.items():

@@ -1,64 +1,49 @@
+diff --git a/app/riskmig/engine.py b/app/riskmig/engine.py
+index 2a95d40..262e2d3 100644
 --- a/app/riskmig/engine.py
 +++ b/app/riskmig/engine.py
-@@ -1,22 +1,322 @@
--"""Legacy v1 to v2 risk event migration engine.
-+"""Streaming v1 to v2 risk migration with a disk backed dedupe index.
- 
--Baseline stub shipped to the solver. The migration contract lives in
--instruction.md. This stub intentionally does not satisfy it.
-+Bottleneck profile: global dedupe plus a global sort would pin every
-+candidate in RAM. This implementation streams input in bounded batches
-+and keeps candidates in a temporary SQLite index, so resident memory
-+tracks batch_size rather than input size. Output bytes are canonical:
-+sorted keys, compact separators, sorted by occurred_at then txn_id.
+@@ -6,6 +6,7 @@ dedupe, tombstones, quarantine and checkpointing, and the record
+ batch entry point used by the HTTP service.
  """
-+import hashlib
-+import ipaddress
-+import json
-+import os
-+import sqlite3
-+import tempfile
-+from datetime import datetime, timezone
-+from decimal import Decimal, ROUND_HALF_EVEN
-+from pathlib import Path
-+
-+SIGNAL_MAP = {
-+    "velocity": "VELOCITY",
-+    "geo_mismatch": "GEO_MISMATCH",
-+    "device_new": "NEW_DEVICE",
-+    "new_device": "NEW_DEVICE",
-+    "proxy_exit": "PROXY_EXIT",
-+    "amount_spike": "AMOUNT_SPIKE",
-+    "credential_risk": "CREDENTIAL_RISK",
-+    "watchlist_merchant": "WATCHLIST_MERCHANT",
-+}
-+ZERO_EXP = {"JPY", "KRW", "VND", "CLP"}
-+THREE_EXP = {"BHD", "KWD", "OMR", "JOD", "TND"}
-+BANDS = ["low", "medium", "high", "critical"]
-+TS_MIN = 946684800
-+TS_MAX = 4102444800
-+
-+
-+class Quarantine(Exception):
-+    def __init__(self, reason, txn_id=None):
-+        super().__init__(reason)
-+        self.reason = reason
-+        self.txn_id = txn_id
+ import json
++from decimal import ROUND_HALF_EVEN, Decimal
+ from pathlib import Path
+ 
+ from .checkpoint import final_payload, write_checkpoint
+@@ -13,28 +14,39 @@ from .currency import exponent_for, normalize_code
+ from .errors import Quarantine
+ from .serialization import (idempotency_key, ndjson_bytes, sha256_bytes,
+                             sha256_file)
+-from .signals import raw_tokens
++from .signals import canonical, raw_tokens
+ from .timeutil import from_iso, in_range, to_iso
+-from .validation import ip_ok, non_empty_text, optional_text
++from .validation import (ip_ok, is_int, is_number,
++                         non_empty_text, optional_text)
  
  
  def convert_minor(amount_cents, currency):
-+    cur = str(currency).upper()
-+    if cur in ZERO_EXP:
-+        return int((Decimal(amount_cents) / Decimal(100)).quantize(
-+            Decimal("1"), rounding=ROUND_HALF_EVEN))
-+    if cur in THREE_EXP:
-+        return amount_cents * 10
+     exp = exponent_for(currency)
+     if exp == 0:
+-        return amount_cents // 100
++        scaled = Decimal(amount_cents) / Decimal(100)
++        return int(scaled.quantize(Decimal("1"), rounding=ROUND_HALF_EVEN))
+     if exp == 3:
+         return amount_cents * 10
      return amount_cents
  
  
++_BANDS = ("low", "medium", "high", "critical")
++
++
  def risk_band(score, signal_count=0, signals=()):
--    return "low"
-+    if score < 30:
+     if score < 30:
+-        return "low"
+-    if score < 60:
+-        return "medium"
+-    if score < 85:
+-        return "high"
+-    return "critical"
 +        idx = 0
 +    elif score < 60:
 +        idx = 1
@@ -67,265 +52,335 @@
 +    else:
 +        idx = 3
 +    if signal_count >= 3:
-+        idx = min(3, idx + 1)
-+    if "WATCHLIST_MERCHANT" in tuple(signals):
++        idx = min(idx + 1, 3)
++    if "WATCHLIST_MERCHANT" in signals:
 +        idx = max(idx, 2)
-+    return BANDS[idx]
-+
-+
-+def _is_int(value):
-+    return isinstance(value, int) and not isinstance(value, bool)
-+
-+
-+def _signals(raw):
-+    if raw is None:
-+        tokens = []
-+    elif isinstance(raw, str):
-+        tokens = raw.split(",")
-+    elif isinstance(raw, list):
-+        tokens = [str(t) for t in raw]
-+    else:
-+        tokens = [str(raw)]
-+    out = set()
-+    for token in tokens:
-+        key = token.strip().lower().replace("-", "_").replace(" ", "_")
-+        if not key:
-+            continue
-+        out.add(SIGNAL_MAP.get(key, key.upper()))
-+    return sorted(out)
-+
-+
-+def _iso(ts):
-+    return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-+
-+
-+def _parse_iso(text):
-+    try:
-+        dt = datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-+    except (ValueError, TypeError):
-+        raise Quarantine("bad_ts")
-+    return int(dt.timestamp())
-+
-+
-+def _opt_str(value):
-+    if value is None:
-+        return None
-+    text = str(value).strip()
-+    return text or None
-+
-+
-+def _check_ip(value, txn):
-+    ip = _opt_str(value)
-+    if ip is None:
-+        return None
-+    try:
-+        ipaddress.ip_address(ip)
-+    except ValueError:
-+        raise Quarantine("bad_ip", txn)
-+    return ip
-+
-+
-+def _finish(txn, account, minor, currency, ts, device, ip, merchant,
-+            score_int, signals):
-+    occurred = _iso(ts)
-+    key_src = "|".join([txn, account, str(minor), currency, occurred])
-+    return {
-+        "schema": 2,
-+        "txn_id": txn,
-+        "account_id": account,
-+        "amount": {"minor": minor, "currency": currency},
-+        "occurred_at": occurred,
-+        "device_id": device,
-+        "ip": ip,
-+        "merchant_id": merchant,
-+        "risk_score": round(score_int / 100, 4),
-+        "signals": signals,
-+        "risk_band": risk_band(score_int, len(signals), signals),
-+        "idempotency_key": hashlib.sha256(key_src.encode("utf-8")).hexdigest()[:32],
-+    }
++    return _BANDS[idx]
  
  
- def normalize_record(record, seq=0):
--    return dict(record)
-+    if not isinstance(record, dict):
-+        raise Quarantine("bad_json")
-+    schema = record.get("schema", 1)
-+    if schema not in (1, 2) or isinstance(schema, bool):
-+        raise Quarantine("unknown_schema", _opt_str(record.get("txn_id")))
-+    txn = _opt_str(record.get("txn_id"))
-+    if not txn:
-+        raise Quarantine("missing_txn")
+ def _signals_of(record):
+@@ -42,7 +54,7 @@ def _signals_of(record):
+         else record.get("flags")
+     out = set()
+     for token in raw_tokens(raw):
+-        cleaned = token.strip().upper().replace("-", "_").replace(" ", "_")
++        cleaned = canonical(token)
+         if cleaned:
+             out.add(cleaned)
+     return sorted(out)
+@@ -57,7 +69,7 @@ def _fields(record):
+                 "currency": amount.get("currency"),
+                 "ts": from_iso(record["occurred_at"])
+                 if record.get("occurred_at") else None,
+-                "score": int(float(record.get("risk_score", 0)) * 100),
++                "score": int(round(float(record.get("risk_score", 0)) * 100)),
+                 "device": record.get("device_id"), "ip": record.get("ip"),
+                 "merchant": record.get("merchant_id"), "v2": True}
+     return {"txn": record.get("txn_id"), "acct": record.get("acct"),
+@@ -99,93 +111,56 @@ def _validate(record):
+         if not in_range(record.get("ts")):
+             raise Quarantine("bad_ts", txn)
+         return
+-    f = _fields(record)
+-    if not isinstance(f["currency"], str) or len(f["currency"]) != 3 \
+-            or not f["currency"].isalpha():
 +    if schema == 2:
 +        amount = record.get("amount") or {}
-+        minor = amount.get("minor") if isinstance(amount, dict) else None
++        cents = amount.get("minor") if isinstance(amount, dict) else None
 +        currency = amount.get("currency") if isinstance(amount, dict) else None
-+        if not _is_int(minor) or minor <= 0:
-+            raise Quarantine("bad_amount", txn)
-+        if not isinstance(currency, str) or len(currency) != 3 or not currency.isalpha():
-+            raise Quarantine("bad_currency", txn)
-+        currency = currency.upper()
-+        ts = _parse_iso(record.get("occurred_at"))
-+        if ts < TS_MIN or ts > TS_MAX:
-+            raise Quarantine("bad_ts", txn)
++        try:
++            ts = from_iso(record.get("occurred_at"))
++        except Exception:
++            ts = None
 +        score = record.get("risk_score")
-+        if isinstance(score, bool) or not isinstance(score, (int, float)) or score < 0 or score > 1:
++        acct = record.get("account_id")
++        ip = record.get("ip")
++        if not is_int(cents) or cents <= 0:
++            raise Quarantine("bad_amount", txn)
++    else:
++        cents = record.get("amount_cents")
++        currency = record.get("currency")
++        ts = record.get("ts")
++        score = record.get("score")
++        acct = record.get("acct")
++        ip = record.get("ip")
++        if not is_int(cents) or cents <= 0:
++            raise Quarantine("bad_amount", txn)
++        if isinstance(currency, str) and len(currency) == 3 \
++                and currency.isalpha() \
++                and convert_minor(cents, currency) <= 0:
++            raise Quarantine("bad_amount", txn)
++    if not isinstance(currency, str) or len(currency) != 3 \
++            or not currency.isalpha():
+         raise Quarantine("bad_currency", txn)
+-    if not isinstance(f["cents"], int) \
+-            or isinstance(f["cents"], bool) or f["cents"] <= 0:
+-        raise Quarantine("bad_amount", txn)
+-    if not in_range(f["ts"]):
++    if not in_range(ts):
+         raise Quarantine("bad_ts", txn)
+-    if not isinstance(f["score"], int) or not 0 <= f["score"] <= 100:
++    if schema == 2:
++        if not is_number(score) or not 0.0 <= float(score) <= 1.0:
 +            raise Quarantine("bad_score", txn)
-+        account = _opt_str(record.get("account_id"))
-+        if not account:
-+            raise Quarantine("bad_account", txn)
-+        signals = _signals(record.get("signals"))
-+        return _finish(txn, account, minor, currency, ts,
-+                       _opt_str(record.get("device_id")),
-+                       _check_ip(record.get("ip"), txn),
-+                       _opt_str(record.get("merchant_id")),
-+                       int(round(score * 100)), signals)
-+    amount_cents = record.get("amount_cents")
-+    if not _is_int(amount_cents) or amount_cents <= 0:
-+        raise Quarantine("bad_amount", txn)
-+    currency = record.get("currency")
-+    if not isinstance(currency, str) or len(currency.strip()) != 3 or not currency.strip().isalpha():
-+        raise Quarantine("bad_currency", txn)
-+    currency = currency.strip().upper()
-+    ts = record.get("ts")
-+    if not _is_int(ts) or ts < TS_MIN or ts > TS_MAX:
-+        raise Quarantine("bad_ts", txn)
-+    score = record.get("score")
-+    if not _is_int(score) or score < 0 or score > 100:
-+        raise Quarantine("bad_score", txn)
-+    account = _opt_str(record.get("acct") or record.get("account_id"))
-+    if not account:
-+        raise Quarantine("bad_account", txn)
-+    signals = _signals(record.get("flags", record.get("signals")))
-+    minor = convert_minor(amount_cents, currency)
-+    if minor <= 0:
-+        raise Quarantine("bad_amount", txn)
-+    return _finish(txn, account, minor, currency, ts,
-+                   _opt_str(record.get("device") or record.get("device_id")),
-+                   _check_ip(record.get("ip"), txn),
-+                   _opt_str(record.get("merchant") or record.get("merchant_id")),
-+                   score, signals)
-+
-+
-+def _sha256_file(path):
-+    h = hashlib.sha256()
-+    with open(path, "rb") as fh:
-+        for chunk in iter(lambda: fh.read(65536), b""):
-+            h.update(chunk)
-+    return h.hexdigest()
-+
-+
-+def _write_checkpoint(path, payload):
-+    if not path:
-+        return
-+    tmp = str(path) + ".tmp"
-+    Path(tmp).write_text(json.dumps(payload, sort_keys=True) + "\n", encoding="utf-8")
-+    os.replace(tmp, path)
++    elif not is_int(score) or score < 0 or score > 100:
+         raise Quarantine("bad_score", txn)
+-    if not non_empty_text(f["acct"]):
++    if not non_empty_text(acct):
+         raise Quarantine("bad_account", txn)
+-    if not ip_ok(f["ip"]):
++    if not ip_ok(ip):
+         raise Quarantine("bad_ip", txn)
+ 
+ 
+-def _run(items):
+-    winners, tombstones, quarantine = {}, {}, []
+-    read = valid = 0
+-    for seq, item in items:
+-        read += 1
+-        if isinstance(item, str):
+-            try:
+-                record = json.loads(item)
+-            except ValueError:
+-                quarantine.append(Quarantine("bad_json").as_row(seq))
+-                continue
+-        else:
+-            record = item
+-        try:
+-            _validate(record)
+-        except Quarantine as err:
+-            quarantine.append(err.as_row(seq))
+-            continue
+-        except Exception:
+-            quarantine.append(Quarantine(
+-                "bad_json", record.get("txn_id")
+-                if isinstance(record, dict) else None).as_row(seq))
+-            continue
+-        if record.get("deleted"):
+-            txn = record["txn_id"]
+-            tombstones[txn] = max(tombstones.get(txn, 0), record["ts"])
+-            continue
+-        valid += 1
+-        row = normalize_record(record, seq)
+-        ts = _fields(record)["ts"]
+-        current = winners.get(row["txn_id"])
+-        if current is None or ts > current[0]:
+-            winners[row["txn_id"]] = (ts, row)
+-    rows, tombstoned = [], 0
+-    for txn, (ts, row) in winners.items():
+-        if tombstones.get(txn, -1) > ts:
+-            tombstoned += 1
+-        else:
+-            rows.append(row)
+-    rows.sort(key=lambda r: (r["txn_id"], r["occurred_at"]))
+-    summary = {"read": read, "emitted": len(rows),
+-               "quarantined": len(quarantine),
+-               "deduped": valid - len(winners),
+-               "tombstoned": tombstoned,
+-               "output_sha256": sha256_bytes(ndjson_bytes(rows)),
+-               "resumed": False}
+-    return rows, quarantine, summary
+-
+-
+ def process_records(records):
+-    rows, quarantine, summary = _run(list(enumerate(records)))
+-    return {"emitted": rows, "quarantined": quarantine, "summary": summary}
++    from .streaming import process_records as _process
++    return _process(records)
  
  
  def migrate_file(input_path, output_path, quarantine_path,
                   checkpoint_path=None, batch_size=500, resume=False):
--    raise NotImplementedError("migration engine not implemented")
+-    if batch_size <= 0:
+-        raise ValueError("batch_size must be positive")
+-    items, seq = [], 0
+-    with open(input_path, "r", encoding="utf-8") as handle:
+-        for line in handle:
+-            items.append((seq, line))
+-            seq += 1
+-    rows, quarantine, summary = _run(
+-        [(s, line) for s, line in items if line.strip()])
+-    summary["read"] = len(items)
+-    Path(output_path).write_bytes(ndjson_bytes(rows))
+-    Path(quarantine_path).write_bytes(ndjson_bytes(quarantine))
+-    if checkpoint_path:
+-        write_checkpoint(checkpoint_path, final_payload(
+-            summary["read"], sha256_file(input_path),
+-            summary["output_sha256"], summary))
+-    return summary
++    from .streaming import migrate_file as _migrate
++    return _migrate(input_path, output_path, quarantine_path,
++                    checkpoint_path=checkpoint_path,
++                    batch_size=batch_size, resume=resume)
+diff --git a/app/riskmig/streaming.py b/app/riskmig/streaming.py
+new file mode 100644
+index 0000000..3dc1063
+--- /dev/null
++++ b/app/riskmig/streaming.py
+@@ -0,0 +1,166 @@
++"""Streaming migration pipeline with a disk backed dedupe index.
++
++Records are validated and normalized in bounded batches and written
++to a temporary SQLite database. Winner selection, tombstone removal,
++and the final global sort happen in SQL, so resident memory tracks
++batch_size rather than input size. The database file lives in a
++temporary directory and is removed when the run finishes.
++"""
++import json
++import sqlite3
++import tempfile
++from pathlib import Path
++
++from .checkpoint import (final_payload, progress_payload, read_checkpoint,
++                         resumable, write_checkpoint)
++from .engine import _fields, _validate, normalize_record
++from .errors import Quarantine
++from .serialization import (dumps_canonical, ndjson_bytes, sha256_bytes,
++                            sha256_file)
++
++SCHEMA = """
++CREATE TABLE cand (txn TEXT NOT NULL, ts INTEGER NOT NULL,
++                   seq INTEGER NOT NULL, occurred TEXT NOT NULL,
++                   body TEXT NOT NULL);
++CREATE INDEX cand_txn_idx ON cand (txn, ts DESC, seq DESC);
++CREATE TABLE tomb (txn TEXT PRIMARY KEY, ts INTEGER NOT NULL);
++CREATE TABLE quar (seq INTEGER NOT NULL, body TEXT NOT NULL);
++"""
++
++WINNERS_SQL = """
++SELECT w.txn, w.ts, w.body FROM (
++    SELECT txn, ts, body, occurred,
++           ROW_NUMBER() OVER (PARTITION BY txn
++                              ORDER BY ts DESC, seq DESC) AS rn
++    FROM cand
++) AS w
++WHERE w.rn = 1
++  AND NOT EXISTS (SELECT 1 FROM tomb t
++                  WHERE t.txn = w.txn AND t.ts >= w.ts)
++ORDER BY w.occurred, w.txn
++"""
++
++
++class _Index:
++    def __init__(self, directory):
++        self.conn = sqlite3.connect(str(Path(directory) / "index.db"))
++        self.conn.executescript(SCHEMA)
++        self.read = 0
++        self.valid = 0
++        self.quarantined = 0
++        self._pending = 0
++
++    def close(self):
++        self.conn.close()
++
++    def _quarantine(self, seq, err):
++        self.conn.execute("INSERT INTO quar VALUES (?, ?)",
++                          (seq, dumps_canonical(err.as_row(seq))))
++        self.quarantined += 1
++
++    def add(self, seq, item):
++        self.read += 1
++        if isinstance(item, str):
++            try:
++                record = json.loads(item)
++            except ValueError:
++                self._quarantine(seq, Quarantine("bad_json"))
++                return
++        else:
++            record = item
++        try:
++            _validate(record)
++        except Quarantine as err:
++            self._quarantine(seq, err)
++            return
++        except Exception:
++            txn = record.get("txn_id") if isinstance(record, dict) else None
++            self._quarantine(seq, Quarantine("bad_json", txn))
++            return
++        if record.get("deleted"):
++            self.conn.execute(
++                "INSERT INTO tomb VALUES (?, ?) "
++                "ON CONFLICT(txn) DO UPDATE SET ts = max(ts, excluded.ts)",
++                (record["txn_id"], record["ts"]))
++            return
++        row = normalize_record(record, seq)
++        self.valid += 1
++        self.conn.execute(
++            "INSERT INTO cand VALUES (?, ?, ?, ?, ?)",
++            (row["txn_id"], _fields(record)["ts"], seq,
++             row["occurred_at"], dumps_canonical(row)))
++
++    def commit_batch(self):
++        self.conn.commit()
++
++    def finish(self):
++        distinct = self.conn.execute(
++            "SELECT count(DISTINCT txn) FROM cand").fetchone()[0]
++        rows = [json.loads(body) for _txn, _ts, body
++                in self.conn.execute(WINNERS_SQL)]
++        quarantine = [json.loads(body) for _seq, body in self.conn.execute(
++            "SELECT seq, body FROM quar ORDER BY seq")]
++        summary = {
++            "read": self.read,
++            "emitted": len(rows),
++            "quarantined": self.quarantined,
++            "deduped": self.valid - distinct,
++            "tombstoned": distinct - len(rows),
++            "output_sha256": sha256_bytes(ndjson_bytes(rows)),
++            "resumed": False,
++        }
++        return rows, quarantine, summary
++
++
++def process_records(records):
++    with tempfile.TemporaryDirectory() as tmp:
++        index = _Index(tmp)
++        try:
++            for seq, record in enumerate(records):
++                index.add(seq, record)
++            index.commit_batch()
++            rows, quarantine, summary = index.finish()
++        finally:
++            index.close()
++    return {"emitted": rows, "quarantined": quarantine, "summary": summary}
++
++
++def migrate_file(input_path, output_path, quarantine_path,
++                 checkpoint_path=None, batch_size=500, resume=False):
 +    if batch_size <= 0:
 +        raise ValueError("batch_size must be positive")
-+    input_hash = _sha256_file(input_path)
-+    if resume and checkpoint_path and Path(checkpoint_path).is_file() \
-+            and Path(output_path).is_file() and Path(quarantine_path).is_file():
-+        try:
-+            ckpt = json.loads(Path(checkpoint_path).read_text(encoding="utf-8"))
-+        except (ValueError, OSError):
-+            ckpt = {}
-+        if ckpt.get("completed") and ckpt.get("input_sha256") == input_hash \
-+                and ckpt.get("output_sha256") == _sha256_file(output_path):
-+            summary = dict(ckpt["summary"])
++    input_hash = sha256_file(input_path)
++    if resume and checkpoint_path:
++        checkpoint = read_checkpoint(checkpoint_path)
++        if resumable(checkpoint, input_path, output_path):
++            summary = dict(checkpoint["summary"])
 +            summary["resumed"] = True
 +            return summary
-+    read = quarantined = valid = 0
-+    quarantine_rows = []
 +    with tempfile.TemporaryDirectory() as tmp:
-+        db = sqlite3.connect(str(Path(tmp) / "index.db"))
-+        db.execute("CREATE TABLE cand (txn TEXT PRIMARY KEY, ts INTEGER, seq INTEGER, body TEXT)")
-+        db.execute("CREATE TABLE tomb (txn TEXT PRIMARY KEY, ts INTEGER)")
-+        pending = 0
-+        with open(input_path, "r", encoding="utf-8") as fh:
-+            for seq, line in enumerate(fh):
-+                if not line.strip():
-+                    continue
-+                read += 1
-+                try:
-+                    record = json.loads(line)
-+                except ValueError:
-+                    quarantine_rows.append({"seq": seq, "reason": "bad_json", "txn_id": None})
-+                    quarantined += 1
-+                    continue
-+                if isinstance(record, dict) and record.get("deleted") is True:
-+                    txn = _opt_str(record.get("txn_id"))
-+                    ts = record.get("ts")
-+                    schema = record.get("schema", 1)
-+                    if schema not in (1, 2):
-+                        quarantine_rows.append({"seq": seq, "reason": "unknown_schema", "txn_id": txn})
-+                        quarantined += 1
-+                    elif not txn:
-+                        quarantine_rows.append({"seq": seq, "reason": "missing_txn", "txn_id": None})
-+                        quarantined += 1
-+                    elif not _is_int(ts) or ts < TS_MIN or ts > TS_MAX:
-+                        quarantine_rows.append({"seq": seq, "reason": "bad_ts", "txn_id": txn})
-+                        quarantined += 1
-+                    else:
-+                        row = db.execute("SELECT ts FROM tomb WHERE txn=?", (txn,)).fetchone()
-+                        if row is None or ts > row[0]:
-+                            db.execute("INSERT OR REPLACE INTO tomb VALUES (?,?)", (txn, ts))
-+                    pending += 1
-+                else:
-+                    try:
-+                        body = normalize_record(record, seq)
-+                    except Quarantine as exc:
-+                        quarantine_rows.append({"seq": seq, "reason": exc.reason, "txn_id": exc.txn_id})
-+                        quarantined += 1
-+                        continue
-+                    valid += 1
-+                    ts = int(datetime.strptime(body["occurred_at"], "%Y-%m-%dT%H:%M:%SZ")
-+                             .replace(tzinfo=timezone.utc).timestamp())
-+                    row = db.execute("SELECT ts, seq FROM cand WHERE txn=?",
-+                                     (body["txn_id"],)).fetchone()
-+                    if row is None or (ts, seq) > (row[0], row[1]):
-+                        db.execute("INSERT OR REPLACE INTO cand VALUES (?,?,?,?)",
-+                                   (body["txn_id"], ts, seq,
-+                                    json.dumps(body, sort_keys=True, separators=(",", ":"))))
-+                    pending += 1
-+                if pending >= batch_size:
-+                    db.commit()
-+                    pending = 0
-+                    _write_checkpoint(checkpoint_path, {
-+                        "completed": False, "processed": read,
-+                        "input_sha256": input_hash})
-+        db.commit()
-+        distinct = db.execute("SELECT COUNT(*) FROM cand").fetchone()[0]
-+        rows = db.execute(
-+            "SELECT c.body FROM cand c LEFT JOIN tomb t ON t.txn=c.txn "
-+            "WHERE t.txn IS NULL OR t.ts < c.ts "
-+            "ORDER BY json_extract(c.body,'$.occurred_at'), c.txn").fetchall()
-+        tombstoned = distinct - len(rows)
-+        db.close()
-+        out_tmp = str(output_path) + ".tmp"
-+        with open(out_tmp, "w", encoding="utf-8") as fh:
-+            for (body,) in rows:
-+                fh.write(body + "\n")
-+        os.replace(out_tmp, output_path)
-+    q_tmp = str(quarantine_path) + ".tmp"
-+    with open(q_tmp, "w", encoding="utf-8") as fh:
-+        for row in sorted(quarantine_rows, key=lambda r: r["seq"]):
-+            fh.write(json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n")
-+    os.replace(q_tmp, quarantine_path)
-+    summary = {
-+        "read": read,
-+        "emitted": len(rows),
-+        "quarantined": quarantined,
-+        "deduped": valid - distinct,
-+        "tombstoned": tombstoned,
-+        "output_sha256": _sha256_file(output_path),
-+        "resumed": False,
-+    }
-+    _write_checkpoint(checkpoint_path, {
-+        "completed": True, "processed": read, "input_sha256": input_hash,
-+        "output_sha256": summary["output_sha256"], "summary": summary})
++        index = _Index(tmp)
++        try:
++            seq = 0
++            in_batch = 0
++            with open(input_path, "r", encoding="utf-8") as handle:
++                for line in handle:
++                    if line.strip():
++                        index.add(seq, line)
++                        in_batch += 1
++                        if in_batch >= batch_size:
++                            index.commit_batch()
++                            in_batch = 0
++                            if checkpoint_path:
++                                write_checkpoint(
++                                    checkpoint_path,
++                                    progress_payload(index.read, input_hash))
++                    seq += 1
++            index.commit_batch()
++            rows, quarantine, summary = index.finish()
++        finally:
++            index.close()
++    Path(output_path).write_bytes(ndjson_bytes(rows))
++    Path(quarantine_path).write_bytes(ndjson_bytes(quarantine))
++    if checkpoint_path:
++        write_checkpoint(checkpoint_path, final_payload(
++            summary["read"], input_hash, summary["output_sha256"], summary))
 +    return summary

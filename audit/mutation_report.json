@@ -1,225 +1,246 @@
 {
-  "detected": 31,
+  "detected": 34,
   "detection_rate": 1.0,
   "mutants": [
     {
       "detected": true,
-      "elapsed_s": 0.354,
+      "elapsed_s": 0.883,
       "exit_code": 1,
       "mutant": "band_low_edge",
-      "tests_ran": 27
+      "tests_ran": 34
     },
     {
       "detected": true,
-      "elapsed_s": 0.353,
+      "elapsed_s": 0.895,
       "exit_code": 1,
       "mutant": "band_medium_edge",
-      "tests_ran": 27
+      "tests_ran": 34
     },
     {
       "detected": true,
-      "elapsed_s": 0.324,
+      "elapsed_s": 0.868,
       "exit_code": 1,
       "mutant": "band_high_edge",
-      "tests_ran": 27
+      "tests_ran": 34
     },
     {
       "detected": true,
-      "elapsed_s": 0.335,
+      "elapsed_s": 0.889,
       "exit_code": 1,
       "mutant": "escalation_count",
-      "tests_ran": 27
+      "tests_ran": 34
     },
     {
       "detected": true,
-      "elapsed_s": 0.337,
+      "elapsed_s": 0.925,
       "exit_code": 1,
       "mutant": "watchlist_floor",
-      "tests_ran": 27
+      "tests_ran": 34
     },
     {
       "detected": true,
-      "elapsed_s": 0.36,
+      "elapsed_s": 0.912,
       "exit_code": 1,
       "mutant": "three_exp_factor",
-      "tests_ran": 27
+      "tests_ran": 34
     },
     {
       "detected": true,
-      "elapsed_s": 0.356,
+      "elapsed_s": 0.91,
       "exit_code": 1,
       "mutant": "zero_exp_divisor",
-      "tests_ran": 27
+      "tests_ran": 34
     },
     {
       "detected": true,
-      "elapsed_s": 0.388,
+      "elapsed_s": 0.915,
       "exit_code": 1,
-      "mutant": "risk_score_scale",
-      "tests_ran": 27
+      "mutant": "half_even_rounding",
+      "tests_ran": 34
     },
     {
       "detected": true,
-      "elapsed_s": 0.351,
-      "exit_code": 1,
-      "mutant": "idem_key_len",
-      "tests_ran": 27
-    },
-    {
-      "detected": true,
-      "elapsed_s": 0.401,
+      "elapsed_s": 0.922,
       "exit_code": 1,
       "mutant": "signals_order",
-      "tests_ran": 27
+      "tests_ran": 34
     },
     {
       "detected": true,
-      "elapsed_s": 0.329,
+      "elapsed_s": 0.902,
       "exit_code": 1,
-      "mutant": "tombstone_equal_ts",
-      "tests_ran": 27
+      "mutant": "signal_aliases",
+      "tests_ran": 34
     },
     {
       "detected": true,
-      "elapsed_s": 0.352,
-      "exit_code": 1,
-      "mutant": "dedupe_seq_tie",
-      "tests_ran": 27
-    },
-    {
-      "detected": true,
-      "elapsed_s": 0.372,
-      "exit_code": 1,
-      "mutant": "output_sort",
-      "tests_ran": 27
-    },
-    {
-      "detected": true,
-      "elapsed_s": 0.349,
-      "exit_code": 1,
-      "mutant": "deduped_count",
-      "tests_ran": 27
-    },
-    {
-      "detected": true,
-      "elapsed_s": 0.356,
-      "exit_code": 1,
-      "mutant": "tombstoned_count",
-      "tests_ran": 27
-    },
-    {
-      "detected": true,
-      "elapsed_s": 0.4,
-      "exit_code": 1,
-      "mutant": "quarantined_count",
-      "tests_ran": 27
-    },
-    {
-      "detected": true,
-      "elapsed_s": 0.365,
-      "exit_code": 1,
-      "mutant": "amount_positive",
-      "tests_ran": 27
-    },
-    {
-      "detected": true,
-      "elapsed_s": 0.369,
-      "exit_code": 1,
-      "mutant": "minor_positive",
-      "tests_ran": 27
-    },
-    {
-      "detected": true,
-      "elapsed_s": 0.377,
-      "exit_code": 1,
-      "mutant": "score_range",
-      "tests_ran": 27
-    },
-    {
-      "detected": true,
-      "elapsed_s": 0.34,
-      "exit_code": 1,
-      "mutant": "currency_len",
-      "tests_ran": 27
-    },
-    {
-      "detected": true,
-      "elapsed_s": 0.337,
-      "exit_code": 1,
-      "mutant": "unknown_schema",
-      "tests_ran": 27
-    },
-    {
-      "detected": true,
-      "elapsed_s": 0.335,
-      "exit_code": 1,
-      "mutant": "missing_txn_code",
-      "tests_ran": 27
-    },
-    {
-      "detected": true,
-      "elapsed_s": 0.325,
-      "exit_code": 1,
-      "mutant": "bad_ip_code",
-      "tests_ran": 27
-    },
-    {
-      "detected": true,
-      "elapsed_s": 0.382,
-      "exit_code": 1,
-      "mutant": "new_device_alias",
-      "tests_ran": 27
-    },
-    {
-      "detected": true,
-      "elapsed_s": 0.323,
-      "exit_code": 1,
-      "mutant": "velocity_alias",
-      "tests_ran": 27
-    },
-    {
-      "detected": true,
-      "elapsed_s": 0.324,
-      "exit_code": 1,
-      "mutant": "iso_format",
-      "tests_ran": 27
-    },
-    {
-      "detected": true,
-      "elapsed_s": 0.348,
-      "exit_code": 1,
-      "mutant": "resume_flag",
-      "tests_ran": 27
-    },
-    {
-      "detected": true,
-      "elapsed_s": 0.328,
-      "exit_code": 1,
-      "mutant": "batch_size_guard",
-      "tests_ran": 27
-    },
-    {
-      "detected": true,
-      "elapsed_s": 0.328,
-      "exit_code": 1,
-      "mutant": "resume_hash_gate",
-      "tests_ran": 27
-    },
-    {
-      "detected": true,
-      "elapsed_s": 0.352,
-      "exit_code": 1,
-      "mutant": "blank_line_skip",
-      "tests_ran": 27
-    },
-    {
-      "detected": true,
-      "elapsed_s": 0.373,
+      "elapsed_s": 0.877,
       "exit_code": 1,
       "mutant": "v2_score_readback",
-      "tests_ran": 27
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.871,
+      "exit_code": 1,
+      "mutant": "minor_positive",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.935,
+      "exit_code": 1,
+      "mutant": "score_range",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.83,
+      "exit_code": 1,
+      "mutant": "currency_len",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.888,
+      "exit_code": 1,
+      "mutant": "unknown_schema",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.914,
+      "exit_code": 1,
+      "mutant": "missing_txn_code",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.916,
+      "exit_code": 1,
+      "mutant": "bad_ip_code",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.899,
+      "exit_code": 1,
+      "mutant": "risk_score_scale",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.911,
+      "exit_code": 1,
+      "mutant": "idem_key_len",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.928,
+      "exit_code": 1,
+      "mutant": "iso_format",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.976,
+      "exit_code": 1,
+      "mutant": "tombstone_equal_ts",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.871,
+      "exit_code": 1,
+      "mutant": "dedupe_seq_tie",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.898,
+      "exit_code": 1,
+      "mutant": "output_sort",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.877,
+      "exit_code": 1,
+      "mutant": "deduped_count",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.863,
+      "exit_code": 1,
+      "mutant": "tombstoned_count",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.918,
+      "exit_code": 1,
+      "mutant": "quarantined_count",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.891,
+      "exit_code": 1,
+      "mutant": "read_count",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.895,
+      "exit_code": 1,
+      "mutant": "emitted_count",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.915,
+      "exit_code": 1,
+      "mutant": "winner_rank",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.93,
+      "exit_code": 1,
+      "mutant": "quarantine_order",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.868,
+      "exit_code": 1,
+      "mutant": "resume_flag",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.875,
+      "exit_code": 1,
+      "mutant": "batch_size_guard",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.924,
+      "exit_code": 1,
+      "mutant": "blank_line_skip",
+      "tests_ran": 34
+    },
+    {
+      "detected": true,
+      "elapsed_s": 0.876,
+      "exit_code": 1,
+      "mutant": "resume_hash_gate",
+      "tests_ran": 34
     }
   ],
-  "suite": "fast behavior classes plus integrity, bench excluded",
-  "total": 31
+  "suite": "fast behavior classes plus integrity and service, bench excluded",
+  "total": 34
 }

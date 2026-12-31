@@ -1,6 +1,8 @@
-.................................
+.....sss..............................{"cached": 1, "emitted": 1, "level": "INFO", "msg": "migrate_records", "stored": 1}
+.{"cached": 2, "emitted": 2, "level": "INFO", "msg": "migrate_records", "stored": 2}
+.
 ----------------------------------------------------------------------
-Ran 33 tests in 4.325s
+Ran 40 tests in 4.480s
 
-OK
-oracle exit=0 expected=pass elapsed_s=4.471
+OK (skipped=3)
+oracle exit=0 expected=pass elapsed_s=4.653
