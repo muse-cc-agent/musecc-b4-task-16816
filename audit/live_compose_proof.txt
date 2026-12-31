@@ -1,0 +1,147 @@
+# Live Docker Verification Proof (#16816 V3.0.0)
+
+- Static AST Reachability: {'pkg': 'riskmig', 'entries': ['config', 'engine', 'http_service', 'logging_setup', 'metrics', 'serialization', 'service', 'synthetic'], 'total_modules': 20, 'reachable_count': 20, 'orphans': []}
+- Exact Duplicate Code/SQL Files: 0
+- Compose Services: ['db', 'cache', 'api', 'solve', 'verify'] (valid=True, drivers_match=True)
+- Patch Divergence (`reference.patch` vs `alt_impl.patch`): SequenceMatcher = 0.152
+- Solve Container Isolation: True
+
+## NOP (Untouched Starter)
+- runner: live_docker_compose
+- verify_rc: 1
+- tail:
+ {"minor": 124, "currency": "JPY"})
+AssertionError: {'currency': 'JPY', 'minor': 123} != {'minor': 124, 'currency': 'JPY'}
+- {'currency': 'JPY', 'minor': 123}
+?                                ^
+
++ {'currency': 'JPY', 'minor': 124}
+?                                ^
+
+
+----------------------------------------------------------------------
+Ran 42 tests in 14.794s
+
+FAILED (failures=13)
+--- STDOUT ---
+k /workspace/requirements.lock
+#10 CACHED
+
+#11 [5/8] COPY app /workspace/app
+#11 CACHED
+
+#12 [7/8] COPY fixtures /workspace/fixtures
+#12 CACHED
+
+#13 [8/8] COPY instruction.md /workspace/instruction.md
+#13 CACHED
+
+#14 exporting to image
+#14 exporting layers done
+#14 exporting manifest sha256:8ed3a18d83cfa9c927cdd29df29db9f7954e1ca73b865c811ea19fce258139b6 done
+#14 exporting config sha256:3fc45e85fa0aea0a92eca0a0e5c8fe61b61f548ad7336e4a307aec021ddd16a6 done
+#14 exporting attestation manifest sha256:faa1933fc09d6a6c6c1dad158896b022df4897c01a841f4285127a98c503c822
+#14 exporting attestation manifest sha256:faa1933fc09d6a6c6c1dad158896b022df4897c01a841f4285127a98c503c822 0.0s done
+#14 exporting manifest list sha256:15dc8570b9dcd500741f8f68655ddceaf7b057af80f2f300de4ec3daf6aaa7d8 0.0s done
+#14 naming to docker.io/library/v3live16816nop-verify:latest done
+#14 unpacking to docker.io/library/v3live16816nop-verify:latest done
+#14 DONE 0.1s
+
+#15 resolving provenance for metadata file
+#15 DONE 0.0s
+
+## Oracle Reference Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- live_pg_proof:
+2
+10
+- live_redis_proof:
+7
+total_commands_processed:151
+keyspace_hits:16
+keyspace_misses:0
+- tail:
+ached": 1, "emitted": 1, "level": "INFO", "msg": "migrate_records", "stored": 1}
+ok
+test_records_pagination_and_summary (test_service.TestHttpServiceOffline.test_records_pagination_and_summary) ... {"cached": 2, "emitted": 2, "level": "INFO", "msg": "migrate_records", "stored": 2}
+ok
+
+----------------------------------------------------------------------
+Ran 42 tests in 21.905s
+
+OK
+--- STDOUT ---
+D
+
+#9 [7/8] COPY fixtures /workspace/fixtures
+#9 CACHED
+
+#10 [2/8] WORKDIR /workspace
+#10 CACHED
+
+#11 [3/8] COPY requirements.lock /workspace/requirements.lock
+#11 CACHED
+
+#12 [4/8] RUN pip install --no-cache-dir -r requirements.lock
+#12 CACHED
+
+#13 [8/8] COPY instruction.md /workspace/instruction.md
+#13 CACHED
+
+#14 exporting to image
+#14 exporting layers done
+#14 exporting manifest sha256:9db681c0a2d486d091cbde9b4f26a71e6838adcc20b05d09d47bca8009218aa1 done
+#14 exporting config sha256:d49ffadb89530465c0f95443dd91834d138ed58bc3906b1619237de57ceb5559 done
+#14 exporting attestation manifest sha256:148eb05cfc5556b66b50f631a8c6a5fc52a93fb46989f2f4c868cf6f0f77b403 0.0s done
+#14 exporting manifest list sha256:424f31220d34622d2421882cb3d046a7644372685ac6641df3408ae35ddd7935 0.0s done
+#14 naming to docker.io/library/v3live16816oracle-verify:latest done
+#14 unpacking to docker.io/library/v3live16816oracle-verify:latest done
+#14 DONE 0.1s
+
+#15 resolving provenance for metadata file
+#15 DONE 0.0s
+
+## Alternative Independent Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- tail:
+ached": 1, "emitted": 1, "level": "INFO", "msg": "migrate_records", "stored": 1}
+ok
+test_records_pagination_and_summary (test_service.TestHttpServiceOffline.test_records_pagination_and_summary) ... {"cached": 2, "emitted": 2, "level": "INFO", "msg": "migrate_records", "stored": 2}
+ok
+
+----------------------------------------------------------------------
+Ran 42 tests in 19.342s
+
+OK
+--- STDOUT ---
+ED
+
+#9 [3/8] COPY requirements.lock /workspace/requirements.lock
+#9 CACHED
+
+#10 [4/8] RUN pip install --no-cache-dir -r requirements.lock
+#10 CACHED
+
+#11 [7/8] COPY fixtures /workspace/fixtures
+#11 CACHED
+
+#12 [2/8] WORKDIR /workspace
+#12 CACHED
+
+#13 [8/8] COPY instruction.md /workspace/instruction.md
+#13 CACHED
+
+#14 exporting to image
+#14 exporting layers done
+#14 exporting manifest sha256:d45b048cc3716186171cbfdbeb8c8baf1a70c2f678b342411bc35d72e3bd4555 done
+#14 exporting config sha256:f60d673595e0429b6245f4443ceb96c1bff9966abf839d055c5abc1c14c22bcc done
+#14 exporting attestation manifest sha256:a52fa4fdc1e63695907ea425962f5280b645d21daf30d72d8bf768b6943bb4b6 0.0s done
+#14 exporting manifest list sha256:6974d8cf66c7f847eda7b65612f6b4e8e82ff194b5b55bba17617a4aa526bed5 0.0s done
+#14 naming to docker.io/library/v3live16816alt-verify:latest done
+#14 unpacking to docker.io/library/v3live16816alt-verify:latest 0.0s done
+#14 DONE 0.2s
+
+#15 resolving provenance for metadata file
+#15 DONE 0.0s
