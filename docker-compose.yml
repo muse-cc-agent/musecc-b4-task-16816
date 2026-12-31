@@ -28,6 +28,8 @@ services:
     build:
       context: .
     working_dir: /workspace
+    command: ["python3", "-B", "-m", "riskmig", "serve", "--host", "0.0.0.0", "--port", "8080"]
+    restart: unless-stopped
     environment:
       PYTHONPATH: /workspace/app
       PYTHONDONTWRITEBYTECODE: "1"
@@ -41,6 +43,7 @@ services:
       REDIS_PORT: "6379"
       API_HOST: 0.0.0.0
       API_PORT: "8080"
+      REQUIRE_LIVE_INFRA: "1"
     volumes:
       - ./app:/workspace/app:ro
     depends_on:
@@ -53,11 +56,16 @@ services:
       interval: 3s
       timeout: 4s
       retries: 30
+      start_period: 5s
     networks:
       - internal_net
   solve:
     build:
-      context: .
+      context: ./docker/solve
+      additional_contexts:
+        app_src: ./app
+        db_src: ./db/init
+        fixtures_src: ./fixtures
     working_dir: /workspace
     environment:
       PYTHONPATH: /workspace/app
@@ -65,6 +73,10 @@ services:
       PYTHONUNBUFFERED: "1"
     volumes:
       - ./app:/workspace/app
+      - ./db/init:/workspace/db/init:ro
+      - ./fixtures:/workspace/fixtures:ro
+      - ./instruction.md:/workspace/instruction.md:ro
+      - ./requirements.lock:/workspace/requirements.lock:ro
     network_mode: none
     mem_limit: 256m
     command: ["python3", "-B", "-m", "riskmig", "bench", "--records", "20000", "--seed", "16816"]
@@ -97,7 +109,7 @@ services:
       api:
         condition: service_healthy
     mem_limit: 512m
-    command: ["python3", "-B", "-m", "unittest", "discover", "-s", "tests", "-v"]
+    command: ["sh", "-c", "python3 -B -m unittest tests.test_live_integration -v; live_rc=$?; python3 -B -m unittest discover -s tests -v; full_rc=$?; if [ $live_rc -ne 0 ] || [ $full_rc -ne 0 ]; then exit 1; fi"]
     networks:
       - internal_net
 networks:

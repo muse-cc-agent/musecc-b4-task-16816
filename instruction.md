@@ -170,7 +170,7 @@ checkpoints/mN directory.
 
 The compose stack runs real services on an internal bridge network:
 PostgreSQL 16.4 as db, Redis 7.2 as cache, the HTTP API as api, a
-solve service mounting only the application source, and a verify
+solve service mounting only the starting source, and a verify
 service that depends on db, cache, and api being healthy. The image
 installs requirements.lock, which pins pg8000 1.31.2 and redis
 5.2.1 plus their transitive dependencies, all permissively licensed.

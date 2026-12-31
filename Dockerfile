@@ -7,4 +7,4 @@ COPY app /workspace/app
 COPY db/init /workspace/db/init
 COPY fixtures /workspace/fixtures
 COPY instruction.md /workspace/instruction.md
-CMD ["python3", "-B", "-m", "riskmig", "bench", "--records", "20000", "--seed", "16816"]
+CMD ["python3", "-B", "-m", "riskmig", "serve", "--host", "0.0.0.0", "--port", "8080"]

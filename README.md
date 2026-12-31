@@ -49,7 +49,7 @@ audit/SHA256SUMS. Add the mutation run with:
     docker compose run --rm solve
     docker compose run --rm verify
 
-The solve service mounts only app and has no network. The verify
+The solve service mounts only the starting source and has no network. The verify
 service runs on the internal bridge network, depends on db, cache,
 and api being healthy, and runs the full suite including live
 integration tests against real PostgreSQL, Redis, and HTTP. The api

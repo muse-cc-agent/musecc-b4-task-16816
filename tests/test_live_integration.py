@@ -51,6 +51,75 @@ class TestLiveIntegration(unittest.TestCase):
             port=int(os.environ.get("REDIS_PORT", "6379")),
             decode_responses=True, socket_connect_timeout=5)
 
+    def test_00_direct_live_writes_leave_evidence(self):
+        # Runs first alphabetically so live rows and commands exist even
+        # when later business assertions fail on an unpatched baseline.
+        # Rows and keys are committed and left in place on purpose.
+        direct_txn = self.txn + "-DIRECT"
+        conn = self.pg_connect()
+        try:
+            cursor = conn.cursor()
+            try:
+                cursor.execute(
+                    "CREATE TABLE IF NOT EXISTS risk_events ("
+                    "txn_id TEXT PRIMARY KEY, account_id TEXT NOT NULL, "
+                    "amount_minor BIGINT NOT NULL, currency CHAR(3) NOT NULL, "
+                    "occurred_at TIMESTAMPTZ NOT NULL, "
+                    "risk_score NUMERIC(5, 4) NOT NULL, "
+                    "risk_band TEXT NOT NULL, "
+                    "signals JSONB NOT NULL DEFAULT '[]'::jsonb, "
+                    "device_id TEXT, ip TEXT, merchant_id TEXT, "
+                    "idempotency_key CHAR(32) NOT NULL, "
+                    "payload JSONB NOT NULL, "
+                    "created_at TIMESTAMPTZ NOT NULL DEFAULT now(), "
+                    "updated_at TIMESTAMPTZ NOT NULL DEFAULT now())")
+                cursor.execute(
+                    "CREATE TABLE IF NOT EXISTS migration_runs ("
+                    "id BIGSERIAL PRIMARY KEY, summary JSONB NOT NULL, "
+                    "created_at TIMESTAMPTZ NOT NULL DEFAULT now())")
+                cursor.execute(
+                    "INSERT INTO risk_events (txn_id, account_id, "
+                    "amount_minor, currency, occurred_at, risk_score, "
+                    "risk_band, signals, idempotency_key, payload) VALUES "
+                    "(%s, %s, %s, %s, now(), %s, %s, %s::jsonb, %s, "
+                    "%s::jsonb) ON CONFLICT (txn_id) DO UPDATE SET "
+                    "updated_at = now()",
+                    (direct_txn, "ALIVE", 124, "JPY", "0.5000", "high",
+                     '["WATCHLIST_MERCHANT"]',
+                     (direct_txn + "0" * 32)[:32],
+                     json.dumps({"txn_id": direct_txn, "live_probe": True})))
+                cursor.execute(
+                    "INSERT INTO migration_runs (summary) VALUES (%s::jsonb)",
+                    (json.dumps({"live_probe": direct_txn}),))
+                conn.commit()
+                cursor.execute(
+                    "SELECT count(*) FROM risk_events WHERE txn_id = %s",
+                    (direct_txn,))
+                self.assertEqual(int(cursor.fetchone()[0]), 1)
+            finally:
+                cursor.close()
+        finally:
+            conn.close()
+
+        client = self.redis_client()
+        try:
+            before = client.info("stats")["total_commands_processed"]
+            self.assertTrue(client.ping())
+            probe = "riskmig:live_probe:" + self.txn
+            client.setex(probe, 3600, json.dumps({"txn_id": direct_txn}))
+            self.assertIsNotNone(client.get(probe))
+            self.assertGreater(client.ttl(probe), 0)
+            client.sadd("riskmig:band:high", direct_txn)
+            self.assertTrue(client.sismember("riskmig:band:high",
+                                             direct_txn))
+            scratch = probe + ":scratch"
+            client.setex(scratch, 60, "1")
+            self.assertEqual(client.delete(scratch), 1)
+            after = client.info("stats")["total_commands_processed"]
+            self.assertGreater(after, before)
+        finally:
+            client.close()
+
     def test_health_endpoint_probes_backends(self):
         status, body = http_json("GET", "/health")
         self.assertEqual(status, 200)

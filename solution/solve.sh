@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-git apply solution/reference.patch
-echo "reference implementation applied"
+if [ "${ALT:-0}" = "1" ]; then
+  git apply solution/alt_impl.patch
+  echo "alt implementation applied"
+else
+  git apply solution/reference.patch
+  echo "reference implementation applied"
+fi
 PYTHONPATH=app python3 -B -m riskmig bench --records 20000 --seed 16816 --batch-size 500
