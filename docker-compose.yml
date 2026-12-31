@@ -101,6 +101,8 @@ services:
       - ./app:/workspace/app:ro
       - ./tests:/workspace/tests:ro
       - ./db:/workspace/db:ro
+      - ./fixtures:/workspace/fixtures:ro
+      - ./instruction.md:/workspace/instruction.md:ro
     depends_on:
       db:
         condition: service_healthy
@@ -109,7 +111,9 @@ services:
       api:
         condition: service_healthy
     mem_limit: 512m
-    command: ["sh", "-c", "python3 -B -m unittest tests.test_live_integration -v; live_rc=$?; python3 -B -m unittest discover -s tests -v; full_rc=$?; if [ $live_rc -ne 0 ] || [ $full_rc -ne 0 ]; then exit 1; fi"]
+    # Dollar signs are doubled so Compose interpolation passes literal
+    # shell variables through instead of expanding them to empty.
+    command: ["sh", "-c", "python3 -B -m unittest tests.test_live_integration -v; live_rc=$$?; python3 -B -m unittest discover -s tests -v; full_rc=$$?; if [ $$live_rc -ne 0 ] || [ $$full_rc -ne 0 ]; then exit 1; fi; exit 0"]
     networks:
       - internal_net
 networks:

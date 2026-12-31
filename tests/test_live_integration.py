@@ -120,6 +120,34 @@ class TestLiveIntegration(unittest.TestCase):
         finally:
             client.close()
 
+    def test_01_direct_engine_business_values(self):
+        # Exercise the same engine modules the HTTP layer delegates to,
+        # with exact expected values, so an unpatched baseline fails
+        # the live suite even if an endpoint path were bypassed.
+        import sys
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        if str(root / "app") not in sys.path:
+            sys.path.insert(0, str(root / "app"))
+        from riskmig import convert_minor, normalize_record, risk_band
+
+        self.assertEqual(convert_minor(12350, "JPY"), 124)
+        self.assertEqual(convert_minor(12250, "JPY"), 122)
+        self.assertEqual(convert_minor(12345, "KWD"), 123450)
+        self.assertEqual(risk_band(10, 3), "medium")
+        self.assertEqual(risk_band(5, 1, ["WATCHLIST_MERCHANT"]), "high")
+        row = normalize_record(
+            {"schema": 1, "txn_id": self.txn + "-ENG", "acct": "ALIVE",
+             "amount_cents": 12350, "currency": "jpy",
+             "ts": 1700000000, "device": "DLIVE", "ip": "10.7.0.9",
+             "merchant": "MLIVE", "score": 10,
+             "flags": "device_new,NEW-DEVICE,velocity,"
+                      "watchlist_merchant"})
+        self.assertEqual(row["amount"], {"minor": 124, "currency": "JPY"})
+        self.assertEqual(row["signals"],
+                         ["NEW_DEVICE", "VELOCITY", "WATCHLIST_MERCHANT"])
+        self.assertEqual(row["risk_band"], "high")
+
     def test_health_endpoint_probes_backends(self):
         status, body = http_json("GET", "/health")
         self.assertEqual(status, 200)
